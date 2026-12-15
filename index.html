@@ -152,6 +152,17 @@ details.c[open]>summary{margin-bottom:12px}details.c[open]>summary:after{transfo
 .foot a{color:var(--mu)}
 .tt,.tt *{transition:background-color .4s ease,color .4s ease,border-color .4s ease!important}
 .setbtns>*{min-width:0;padding:0 10px;font-size:14px}
+.ocr-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ocr-cta p{margin:2px 0 0}
+.ocr-r{display:grid;grid-template-columns:22px 1fr 1fr;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)}
+.ocr-r:last-of-type{border-bottom:0}
+.ocr-r input[type=text]{margin:0;padding:8px 10px}
+.ocr-r input.en{font-family:var(--serif);font-weight:700}
+.ocr-r.off input[type=text]{opacity:.4}
+.ocr-g{grid-column:2/4;font-size:11.5px;color:var(--pr);font-weight:700;margin-top:-2px}
+.ocr-load{text-align:center;padding:30px 18px}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--bd);border-top-color:var(--pr);margin:0 auto 14px;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
@@ -173,15 +184,14 @@ details.c[open]>summary{margin-bottom:12px}details.c[open]>summary:after{transfo
 <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
 <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></symbol>
 <symbol id="i-mix" viewBox="0 0 24 24"><path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3"/><path d="m18 5 2 2-2 2M18 15l2 2-2 2"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
 <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
 </svg>
 <div id="top"><div class="in"><a class="brand" href="./" aria-label="Texas Voca 홈"><span class="tx">TEXAS</span><b>Voca<i>.</i></b></a><button class="icb" id="thbtn" data-a="theme" aria-label="화면 테마 바꾸기"></button><span class="me" id="me"></span></div></div>
 <main id="app"><div class="c mu" style="text-align:center">불러오는 중이에요...</div></main>
 <nav id="nav"></nav>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script type="module" src="fb.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=(n,cls)=>`<svg class="i${cls?' '+cls:''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -240,11 +250,24 @@ function vWords(){const s=cur(),wt=S.wtab||'words';
  const tabs=`<div style="margin-bottom:12px">${[['words','단어'],['backup','백업 · 복원']].map(([k,l])=>`<span class="chip ${wt==k?'on':''}" data-a="wtab" data-v="${k}">${l}</span>`).join('')}</div>`;
  const head=`<h2>단어장</h2><div class="c">${setPick()}<div class="row setbtns" style="margin-top:6px"><button class="b s" data-a="newset">${ic('plus')} 새 단어장</button>${s?'<button class="b s" data-a="rename">이름 바꾸기</button><button class="b s" data-a="delset">삭제</button>':''}</div></div>`;
  if(!s)return head+`<div class="c"><h3>예전 1001VOCA 단어를 옮기고 싶다면</h3><p class="mu" style="margin:0 0 10px">예전 사이트의 [단어장] > [백업] 탭에서 "전체 백업(JSON)"을 받은 뒤, 여기서 그 파일을 고르면 단어장과 학습 기록이 그대로 들어와요.</p><label class="b s">백업 파일에서 복원<input type="file" accept=".json" hidden data-a="restore"></label></div>`;let body='';
- if(wt=='words')body=`<details class="c" open><summary>단어 추가</summary><div class="row"><input id="a1" lang="en" inputmode="latin" spellcheck="false" placeholder="영어 (예: apple)" autocomplete="off" autocapitalize="off" autocorrect="off"><input id="a2" lang="ko" placeholder="한글 뜻 (예: 사과)" autocomplete="off"></div><div class="wn" id="wn"></div><button class="b" data-a="addw">${ic('plus')} 추가</button> <span class="mu">Enter로도 추가돼요</span></details>
+ if(wt=='words')body=(S.ocr?vOcr():`<div class="c ocr-cta"><div><b>사진으로 단어 등록</b><p class="mu">단어장 사진을 올리면 AI가 영어 단어와 뜻을 찾아 줘요.</p></div><label class="b">${ic('camera')} 사진 올리기<input type="file" accept="image/*" hidden data-a="ocrfile"></label></div>`)+`<details class="c"${S.ocr?'':' open'}><summary>단어 추가</summary><div class="row"><input id="a1" lang="en" inputmode="latin" spellcheck="false" placeholder="영어 (예: apple)" autocomplete="off" autocapitalize="off" autocorrect="off"><input id="a2" lang="ko" placeholder="한글 뜻 (예: 사과)" autocomplete="off"></div><div class="wn" id="wn"></div><button class="b" data-a="addw">${ic('plus')} 추가</button> <span class="mu">Enter로도 추가돼요</span></details>
  <details class="c"><summary>한꺼번에 등록</summary><p class="mu" style="margin-top:0">한 줄에 하나씩 <code>영어, 뜻, 예문(선택)</code> 형식으로 적어요. 뜻이 여러 개면 / 로 나눠요. 엑셀은 CSV로 저장해서 올려 주세요.</p><textarea id="bulk" placeholder="apple, 사과, I ate an apple.&#10;run, 달리다/운영하다"></textarea><button class="b" data-a="bulk">붙여넣기 등록</button><label class="b s">CSV 파일 올리기<input type="file" accept=".csv,.txt" hidden data-a="csv"></label></details>
  <div class="c"><div class="row" style="justify-content:space-between;margin-bottom:4px"><h3 style="margin:0;flex:none">단어 ${s.words.length}개</h3><span class="mu" style="flex:none">별표한 단어는 따로 모아 복습할 수 있어요</span></div>${s.words.length?'':'<p class="mu">위에서 첫 단어를 추가해 보세요.</p>'}${s.words.map((w,i)=>S.edit==w.id?editRow(w):`<div class="w"><div><div class="en">${esc(w.en)}</div><div class="ko">${esc(w.ko.split('/').join(', '))}</div>${w.ex?`<div class="mu">${esc(w.ex)}</div>`:''}</div><div class="acts"><button class="ib ${S.P.s[w.id]?.s?'stz':''}" title="별표" aria-label="별표" data-a="star" data-id="${w.id}">${ic('star')}</button><button class="ib" title="발음 듣기" aria-label="발음 듣기" data-a="say" data-i="${i}">${ic('sound')}</button><button class="ib" title="수정" aria-label="수정" data-a="edit" data-i="${i}">${ic('edit')}</button><button class="ib" title="삭제" aria-label="삭제" data-a="delw" data-i="${i}">${ic('trash')}</button></div></div>`).join('')}</div>`;
  if(wt=='backup')body=`<div class="c"><h3>내보내기</h3><p class="mu" style="margin-top:0">단어 CSV에는 지금 단어장만, 전체 백업에는 모든 단어장과 내 학습 기록이 들어가요.</p><button class="b s" data-a="expcsv">단어 CSV 내보내기</button><button class="b s" data-a="expall">전체 백업(JSON)</button></div><div class="c"><h3>복원</h3><p class="mu" style="margin-top:0">예전 1001VOCA에서 받은 백업 파일도 그대로 쓸 수 있어요. 이미 있는 단어장은 건너뛰어요.</p><label class="b s">백업 파일에서 복원<input type="file" accept=".json" hidden data-a="restore"></label></div>`;
  return head+tabs+body}
+function vOcr(){const o=S.ocr;
+ if(o.busy)return `<div class="c ocr-load"><div class="spin"></div><b>사진에서 단어를 찾는 중이에요...</b><p class="mu" style="margin:6px 0 0">보통 10초 안쪽으로 걸려요.</p></div>`;
+ if(o.err)return `<div class="c"><h3>사진에서 단어를 찾지 못했어요</h3><p class="mu" style="margin-top:0">${esc(o.err)}</p><label class="b">${ic('camera')} 다른 사진 올리기<input type="file" accept="image/*" hidden data-a="ocrfile"></label><button class="b s" data-a="ocrx">닫기</button></div>`;
+ const n=o.items.filter(x=>x.on&&x.en.trim()&&x.ko.trim()).length,g=o.items.some(x=>x.guess);
+ return `<div class="c"><h3>찾은 단어 ${o.items.length}개</h3><p class="mu" style="margin-top:0">틀린 글자는 바로 고칠 수 있어요. 등록하지 않을 단어는 체크를 풀어 주세요.${g?' 사진에 뜻이 없던 단어는 AI가 뜻을 채웠어요.':''}</p>
+ ${o.items.map((x,i)=>`<div class="ocr-r${x.on?'':' off'}"><input type="checkbox" data-a="ocrchk" data-i="${i}" ${x.on?'checked':''} aria-label="등록하기"><input type="text" class="en" data-ocr="${i}" data-f="en" value="${esc(x.en)}" lang="en" spellcheck="false" autocapitalize="off" aria-label="영어"><input type="text" data-ocr="${i}" data-f="ko" value="${esc(x.ko)}" lang="ko" aria-label="뜻">${x.guess?'<span class="ocr-g">AI가 채운 뜻</span>':''}</div>`).join('')}
+ <div class="row" style="margin-top:12px"><button class="b" data-a="ocrok" id="ocrok" ${n?'':'disabled'}>선택한 ${n}개 등록</button><button class="b s" data-a="ocrx">취소</button></div></div>`}
+// 사진을 줄여서(긴 쪽 1600px, JPEG) AI에 보낸다
+async function shrinkImage(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);return c.toDataURL('image/jpeg',.85).split(',')[1]}finally{URL.revokeObjectURL(url)}}
+function ocrErr(e){const m=String((e&&(e.code||'')+' '+(e.message||''))||'').toLowerCase();if(/app.?check|appcheck/.test(m))return'AI 보안 확인에 실패했어요. 새로고침한 뒤 다시 시도해 주세요.';if(/quota|resource.?exhausted|429|rate/.test(m))return'지금은 AI 사용량이 많아서 쓸 수 없어요. 잠시 뒤에 다시 시도해 주세요.';if(/network|failed to fetch|offline/.test(m))return'인터넷 연결을 확인해 주세요.';if(/json|unexpected token/.test(m))return'AI 답을 읽지 못했어요. 다시 한 번 시도해 주세요.';return'잠시 뒤 다시 시도해 주세요.'}
+async function runOcr(file){if(!window.FBX||!FBX.extractWords)return note('AI 기능을 불러오지 못했어요. 새로고침해 주세요.');if(!/^image\//.test(file.type||'image/'))return note('사진 파일을 골라 주세요.');S.ocr={busy:1};S.ocrBusy=1;render();scrollTo(0,0);
+ try{const b64=await shrinkImage(file),items=await FBX.extractWords(b64,'image/jpeg');S.ocr=items.length?{items:items.map(x=>({...x,on:true}))}:{err:'사진에서 영어 단어를 찾지 못했어요. 글자가 잘 보이게 밝은 곳에서 다시 찍어 주세요.'}}
+ catch(e){S.ocr={err:ocrErr(e)}}S.ocrBusy=0;if(S.view=='words')render()}
 function tDetail(x){const wr=x.wr;return `<div class="c" style="margin-top:16px"><div style="text-align:center"><h2 style="margin-top:4px">${esc(x.k)} 시험 결과</h2><div class="mu">${esc(x.d)}</div>${donut(x.c,x.n)}<p><span class="ok">맞힌 ${x.c}개</span> · <span class="no">틀린 ${x.n-x.c}개</span></p></div>${wr?(wr.length?`<h3>틀린 단어 <span class="mu">(빨간 글씨는 내가 쓴 답)</span></h3>${wr.map(r=>`<div class="w"><span><span class="en">${esc(r.en)}</span> <span class="ko">${esc(r.ko.split('/').join(', '))}</span></span><span class="no">${esc(r.a||'-')}</span></div>`).join('')}`:'<p class="ok" style="text-align:center">모두 정답이었어요!</p>'):'<p class="mu">자세한 기록이 저장되기 전에 본 시험이라 오답 목록이 없어요.</p>'}<div class="row" style="margin-top:10px">${wr&&wr.length?'<button class="b" data-a="tretry">틀린 단어 다시 시험</button>':''}<button class="b s" data-a="go" data-v="home">홈으로</button></div></div>`}
 function scope(){const s=cur();if(!s)return'<div class="c">'+setPick()+'</div>';const q=S.sel,N=s.words.length;if(!N)return'<div class="c">'+setPick()+'<p class="mu">이 단어장에는 아직 단어가 없어요.</p></div>';const a=Math.min(+q.from||1,N),b=Math.min(+q.to||N,N);
  const opt=v=>s.words.map((w,i)=>`<option value="${i+1}" ${i+1==v?'selected':''}>${i+1}번 · ${esc(w.en)}</option>`).join('');
@@ -331,8 +354,8 @@ const safeName=s=>String(s||'단어장').replace(/[\\/:*?"<>|]+/g,' ').trim()||'
 // 로그인
 const LERR={'auth/unauthorized-domain':'이 주소가 아직 로그인 허용 목록에 없어요. 잠시 뒤 다시 시도해 주세요.','auth/popup-closed-by-user':'로그인 창이 닫혔어요. 다시 눌러 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.'};
 const lmsg=e=>LERR[e&&e.code]||'로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
-async function login(){S.busy=1;S.lerr='';render();const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
- try{await S.auth.signInWithPopup(p)}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code)){try{await S.auth.signInWithRedirect(p);return}catch(e2){S.lerr=lmsg(e2)}}else S.lerr=lmsg(e)}S.busy=0;render()}
+async function login(){if(!S.auth)return;S.busy=1;S.lerr='';render();
+ try{await S.auth.signInWithPopup()}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code)){try{await S.auth.signInWithRedirect();return}catch(e2){S.lerr=lmsg(e2)}}else S.lerr=lmsg(e)}S.busy=0;render()}
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el||el.tagName=='INPUT'&&el.type=='file')return;const a=el.dataset.a,s=cur(),q=S.q;
  try{
  if(a=='theme')setTheme(document.documentElement.dataset.theme=='dark'?'light':'dark',1);
@@ -374,6 +397,9 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
  else if(a=='tdet'){const x=S.P.t[+el.dataset.i];if(!x)return;S.view='tres';S.tdi=+el.dataset.i;$('#app').innerHTML=tDetail(x);scrollTo(0,0)}
  else if(a=='tretry'){const x=S.P.t[S.tdi],all=S.sets.flatMap(z=>z.words),ws=sh((x.wr||[]).map(r=>all.find(w=>w.id==r.id)).filter(Boolean));if(!ws.length)return note('다시 볼 단어를 찾을 수 없어요.');start('mix',true,ws,false)}
  else if(a=='wtab'){S.wtab=el.dataset.v;S.edit=null;render()}
+ else if(a=='ocrx'){S.ocr=null;render()}
+ else if(a=='ocrchk'){const x=S.ocr&&S.ocr.items&&S.ocr.items[+el.dataset.i];if(x){x.on=el.checked;el.closest('.ocr-r').classList.toggle('off',!x.on);ocrCount()}}
+ else if(a=='ocrok'){if(!S.ocr||!S.ocr.items)return;const ws=S.ocr.items.filter(x=>x.on&&x.en.trim()&&x.ko.trim()).map(x=>({id:rid(),en:x.en.trim(),ko:x.ko.trim(),ex:(x.ex||'').trim()}));S.ocr=null;render();await addChecked(ws)}
  else if(a=='retry'){const R=S.R,all=S.sets.flatMap(z=>z.words),ws=sh((R?R.wr:[]).map(id=>all.find(w=>w.id==id)).filter(Boolean));if(!ws.length)return note('다시 볼 단어를 찾을 수 없어요.');start(R.m,R.t,ws,R.hint)}
  }catch(err){note('문제가 생겼어요: '+(err.message||err.code||err))}});
 document.addEventListener('keydown',e=>{if(document.querySelector('.ov'))return;if(e.key=='Escape'&&S.edit&&S.view=='words'){S.edit=null;render();return}if(e.key!='Enter')return;const id=e.target.id,comp=e.isComposing||e.keyCode==229;
@@ -382,23 +408,26 @@ document.addEventListener('keydown',e=>{if(document.querySelector('.ov'))return;
  if(S.view=='quiz'){if(comp){if(/^i[12]$/.test(id))S.pe=1;return}if(id=='i1'&&$('#i2')&&!$('#i2').disabled){e.preventDefault();$('#i2').focus();return}e.preventDefault();const b=document.querySelector('[data-a=sub],[data-a=next]');if(b)b.click()}});
 document.addEventListener('compositionend',e=>{const t=e.target;if(/^(a1|a2|e1|e2|i1|i2)$/.test(t.id)){fixIn(t);chk()}if(S.pe){S.pe=0;if(t.id=='i1'&&$('#i2'))$('#i2').focus();else setTimeout(()=>document.querySelector('[data-a=addw],[data-a=esave],[data-a=sub],[data-a=next]')?.click(),0)}});
 ['input','keyup','compositionupdate','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(/^(a1|a2|e1|e2|i1|i2)$/.test(t.id)){if(ev=='input'&&!e.isComposing)fixIn(t);chk()}}));
-document.addEventListener('change',async e=>{const el=e.target,a=el.dataset.a;if(a=='setpick'){S.setId=el.value;S.sel.ch=[];S.sel.from=S.sel.to='';try{localStorage.setItem('vs',S.setId)}catch(e){}render();return}if(el.id=='rf'||el.id=='rt'||el.id=='rflt'){readSel();render();return}if(!el.files?.length)return;const s=cur();
+document.addEventListener('change',async e=>{const el=e.target,a=el.dataset.a;if(a=='ocrfile'){const f=el.files&&el.files[0];el.value='';if(f)runOcr(f);return}if(a=='setpick'){S.setId=el.value;S.sel.ch=[];S.sel.from=S.sel.to='';try{localStorage.setItem('vs',S.setId)}catch(e){}render();return}if(el.id=='rf'||el.id=='rt'||el.id=='rflt'){readSel();render();return}if(!el.files?.length)return;const s=cur();
  try{
  if(a=='csv')await addChecked(parseCSV(await readTxt(el.files[0])));
  if(a=='restore'){const d=JSON.parse(await readTxt(el.files[0]));if(!d||!Array.isArray(d.sets))throw new Error('백업 파일 형식이 아니에요.');if(d.progress){const D=cl(d.progress),o=S.P;S.P={s:Object.assign({},o.s,D.s||{}),d:Object.assign({},o.d,D.d||{}),t:[...(o.t||[]),...(D.t||[])].slice(-40)}}let n=0;for(const x of d.sets)if(x&&x.id&&!S.sets.some(y=>y.id==x.id)){await saveSet({id:x.id,name:x.name||'단어장',words:(x.words||[]).map(w=>({id:w.id||rid(),en:w.en||'',ko:w.ko||'',ex:w.ex||''})).filter(w=>w.en&&w.ko),cts:x.cts||x.ts});n++}saveP();note('복원했어요. 단어장 '+n+'개를 가져왔어요.');render()}
  }catch(err){note('문제가 생겼어요: '+(err.message||err.code||err))}el.value=''});
+function ocrCount(){const b=$('#ocrok');if(!b||!S.ocr||!S.ocr.items)return;const n=S.ocr.items.filter(x=>x.on&&x.en.trim()&&x.ko.trim()).length;b.textContent='선택한 '+n+'개 등록';b.disabled=!n}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.ocr!=null&&S.ocr&&S.ocr.items){const x=S.ocr.items[+t.dataset.ocr];if(x){x[t.dataset.f]=t.value;if(t.dataset.f=='ko'&&x.guess){x.guess=false;const g=t.parentNode.querySelector('.ocr-g');if(g)g.remove()}ocrCount()}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.pdoc){clearTimeout(pref);S.pdoc.set(S.P).catch(()=>{})}});
 // 시작
 (function boot(){render();
- if(!window.firebase||!window.FB_CONFIG||String(FB_CONFIG.apiKey).includes('REPLACE')){S.authReady=true;S.lerr='서버 설정이 아직 끝나지 않았어요.';render();return}
- firebase.initializeApp(FB_CONFIG);S.auth=firebase.auth();const fs=firebase.firestore();
- try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
- fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+ const go=()=>{
+ if(!window.FBX){S.authReady=true;S.lerr=window.FBX_ERR==='config'?'서버 설정이 아직 끝나지 않았어요.':'서버에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';render();return}
+ S.auth=FBX.auth;const fs=FBX.db;
  S.auth.getRedirectResult().catch(e=>{S.lerr=lmsg(e);render()});
  let unsub=null;
- S.auth.onAuthStateChanged(async user=>{if(unsub){unsub();unsub=null}S.authReady=true;S.user=user||null;S.ready=false;S.sets=[];S.P={s:{},d:{},t:[]};S.view='home';S.q=null;S.pdoc=null;
+ S.auth.onAuthStateChanged(async user=>{if(unsub){unsub();unsub=null}S.authReady=true;S.user=user||null;S.ready=false;S.sets=[];S.P={s:{},d:{},t:[]};S.view='home';S.q=null;S.pdoc=null;S.ocr=null;
   if(!user){S.db=null;S.busy=0;render();return}
   S.uid=user.uid;const base='users/'+user.uid+'/';S.db={doc:p=>fs.doc(base+p)};S.pdoc=fs.doc(base+'meta/progress');render();
   try{const p=await S.pdoc.get();if(S.user!==user)return;if(p.exists){const D=cl(p.data()||{});S.P={s:D.s||{},d:D.d||{},t:D.t||[]}}}catch(e){}
-  unsub=fs.collection(base+'sets').onSnapshot(snap=>{S.sets=snap.docs.map(d=>{const x=cl(d.data());return{id:d.id,...x,words:x.words||[]}}).sort((a,b)=>(a.cts||a.ts||0)-(b.cts||b.ts||0)||(a.id>b.id?1:-1));if(!S.sets.some(x=>x.id==S.setId)){let sv;try{sv=localStorage.getItem('vs')}catch(e){}S.setId=S.sets.some(x=>x.id==sv)?sv:S.sets[0]?.id}S.ready=true;if(['home','words','study','test'].includes(S.view)){const y=scrollY;render();scrollTo(0,y)}},err=>{S.ready=true;note('단어장을 불러오지 못했어요: '+(err.code||err.message));render()})})})();
+  unsub=fs.collection(base+'sets').onSnapshot(snap=>{S.sets=snap.docs.map(d=>{const x=cl(d.data());return{id:d.id,...x,words:x.words||[]}}).sort((a,b)=>(a.cts||a.ts||0)-(b.cts||b.ts||0)||(a.id>b.id?1:-1));if(!S.sets.some(x=>x.id==S.setId)){let sv;try{sv=localStorage.getItem('vs')}catch(e){}S.setId=S.sets.some(x=>x.id==sv)?sv:S.sets[0]?.id}S.ready=true;if(['home','words','study','test'].includes(S.view)&&!S.ocrBusy){const y=scrollY;render();scrollTo(0,y)}},err=>{S.ready=true;note('단어장을 불러오지 못했어요: '+(err.code||err.message));render()})})};
+ if(window.FBX||window.FBX_ERR)go();else addEventListener('fbx-ready',go,{once:true})})();
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script></body></html>
