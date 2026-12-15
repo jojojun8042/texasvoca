@@ -150,6 +150,7 @@ details.c[open]>summary{margin-bottom:12px}details.c[open]>summary:after{transfo
 .warnbox{background:var(--soft);color:var(--tx);border-radius:12px;padding:12px;font-size:13.5px;margin-bottom:14px;text-align:left}
 .foot{text-align:center;color:var(--mu);font-size:12.5px;margin:22px 0 0}
 .foot a{color:var(--mu)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;z-index:60;box-shadow:var(--sh);white-space:nowrap;animation:fade .15s}
 .tt,.tt *{transition:background-color .4s ease,color .4s ease,border-color .4s ease!important}
 .setbtns>*{min-width:0;padding:0 10px;font-size:14px}
 .ocr-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -429,5 +430,19 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.pdoc){cl
   try{const p=await S.pdoc.get();if(S.user!==user)return;if(p.exists){const D=cl(p.data()||{});S.P={s:D.s||{},d:D.d||{},t:D.t||[]}}}catch(e){}
   unsub=fs.collection(base+'sets').onSnapshot(snap=>{S.sets=snap.docs.map(d=>{const x=cl(d.data());return{id:d.id,...x,words:x.words||[]}}).sort((a,b)=>(a.cts||a.ts||0)-(b.cts||b.ts||0)||(a.id>b.id?1:-1));if(!S.sets.some(x=>x.id==S.setId)){let sv;try{sv=localStorage.getItem('vs')}catch(e){}S.setId=S.sets.some(x=>x.id==sv)?sv:S.sets[0]?.id}S.ready=true;if(['home','words','study','test'].includes(S.view)&&!S.ocrBusy){const y=scrollY;render();scrollTo(0,y)}},err=>{S.ready=true;note('단어장을 불러오지 못했어요: '+(err.code||err.message));render()})})};
  if(window.FBX||window.FBX_ERR)go();else addEventListener('fbx-ready',go,{once:true})})();
+// 폰의 뒤로 가기: 열린 창 → 학습 화면 → 다른 탭 순서로 한 단계씩 돌아가고, 홈에서는 한 번 더 눌러야 앱에서 나간다
+let toastT;function toast(m){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=m;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',2000)}
+const BK_ON=(()=>{try{return matchMedia('(pointer: coarse)').matches}catch(e){return false}})();let BK_ARM=0,bkG=false;
+function bkGuard(){if(!BK_ON||bkG||Date.now()<BK_ARM)return;try{history.pushState({vg:1},'');bkG=true}catch(e){}}
+function bkStep(){const ov=document.querySelector('.ov');if(ov){const b=ov.querySelector('[data-d="0"]')||ov.querySelector('[data-d="1"]');if(b)b.click();return true}
+ if(['quiz','card','match','result','tres'].includes(S.view)){S.view=S.view=='tres'?'home':(S.back||'home');S.q=null;try{speechSynthesis.cancel()}catch(e){}render();scrollTo(0,0);return true}
+ if(S.edit){S.edit=null;render();return true}
+ if(S.ocr&&!S.ocrBusy){S.ocr=null;render();return true}
+ if(S.user&&S.view!=='home'){S.view='home';render();scrollTo(0,0);return true}
+ return false}
+if(BK_ON){addEventListener('popstate',()=>{bkG=false;if(bkStep()){bkGuard();return}
+ if(Date.now()<BK_ARM){BK_ARM=0;history.back();return}
+ BK_ARM=Date.now()+2000;toast('한 번 더 누르면 앱에서 나가요.');setTimeout(()=>{if(Date.now()>=BK_ARM)bkGuard()},2050)});
+ addEventListener('pointerdown',bkGuard,true);addEventListener('keydown',bkGuard,true)}
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script></body></html>
