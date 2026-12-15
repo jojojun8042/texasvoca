@@ -1,6 +1,6 @@
 // Texas Voca 서비스 워커: 앱 설치를 가능하게 하고, 인터넷이 끊겼을 때 마지막으로 받은 화면을 보여 준다.
 // 항상 인터넷에서 먼저 받아 오므로 업데이트는 바로 반영된다. 다른 사이트(로그인·온라인 대전) 요청에는 손대지 않는다.
-const CACHE = 'texasvoca-v1';
+const CACHE = 'texasvoca-v2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.webmanifest', '/favicon-192.png', '/fb.js', '/firebase-config.js'])).catch(() => {}));
   self.skipWaiting();
@@ -15,8 +15,9 @@ self.addEventListener('fetch', (e) => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin !== self.location.origin) return;
+  // 저장본(HTTP 캐시)을 쓰지 않고 서버에 새 버전이 있는지 항상 확인한다
   e.respondWith(
-    fetch(r)
+    fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' })
       .then((res) => {
         if (res && res.ok && res.type === 'basic') {
           const copy = res.clone();

@@ -443,6 +443,6 @@ function bkStep(){const ov=document.querySelector('.ov');if(ov){const b=ov.query
 if(BK_ON){addEventListener('popstate',()=>{bkG=false;if(bkStep()){bkGuard();return}
  if(Date.now()<BK_ARM){BK_ARM=0;history.back();return}
  BK_ARM=Date.now()+2000;toast('한 번 더 누르면 앱에서 나가요.');setTimeout(()=>{if(Date.now()>=BK_ARM)bkGuard()},2050)});
- addEventListener('pointerdown',bkGuard,true);addEventListener('keydown',bkGuard,true)}
+ ['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>addEventListener(t,bkGuard,true));setTimeout(bkGuard,300)}
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script></body></html>
