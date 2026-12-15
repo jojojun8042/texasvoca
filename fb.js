@@ -39,6 +39,12 @@ async function boot() {
     return p;
   };
 
+  const marks = (d) => {
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return d;
+    if ('$inc' in d) return F.increment(d.$inc);
+    if ('$add' in d) return F.arrayUnion(...d.$add);
+    return Object.fromEntries(Object.entries(d).map(([k, v]) => [k, marks(v)]));
+  };
   const docRef = (path) => {
     const r = F.doc(db, path);
     return {
@@ -47,6 +53,9 @@ async function boot() {
         return { exists: s.exists(), data: () => s.data() };
       },
       set: (d) => F.setDoc(r, d),
+      // 바뀐 만큼만 더한다. {$inc: 숫자}는 더하기, {$add: [항목]}은 목록에 없는 것만 넣기
+      merge: (d) => F.setDoc(r, marks(d), { merge: true }),
+      onSnapshot: (ok, err) => F.onSnapshot(r, (s) => ok({ exists: s.exists(), data: () => s.data() }), err),
       delete: () => F.deleteDoc(r),
     };
   };

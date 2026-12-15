@@ -200,7 +200,7 @@ const rid=()=>Math.random().toString(36).slice(2,9),sh=a=>{a=[...a];for(let i=a.
 const day=(o=0)=>{const d=new Date(Date.now()-o*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'').replace(/[.,!?]/g,'');
 const lev=(a,b)=>{const m=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return m[a.length][b.length]};
-const S={view:'home',sets:[],setId:null,P:{s:{},d:{},t:[]},sel:{ch:[],from:'',to:'',f:'all',n:20},q:null,db:null,uid:null,user:null,authReady:false,ready:false};
+const S={view:'home',sets:[],setId:null,P:{s:{},d:{},t:[]},B:{s:{},d:{},t:[]},sel:{ch:[],from:'',to:'',f:'all',n:20},q:null,db:null,uid:null,user:null,authReady:false,ready:false};
 const cur=()=>S.sets.find(x=>x.id==S.setId)||S.sets[0];
 let pref;
 function dlg(msg,o){o=o||{};return new Promise(res=>{const d=document.createElement('div');d.className='ov';d.innerHTML='<div class="dg" role="dialog" aria-modal="true"><p></p>'+(o.input!=null?'<input id="dgi" autocomplete="off">':'')+'<div style="text-align:right;margin-top:6px">'+(o.nc?'':'<button class="b s" data-d="0">취소</button>')+'<button class="b" data-d="1">확인</button></div></div>';d.querySelector('p').textContent=msg;const i=d.querySelector('#dgi');if(i)i.value=o.input;
@@ -210,14 +210,26 @@ function dlg(msg,o){o=o||{};return new Promise(res=>{const d=document.createElem
 const ask=(m,v)=>dlg(m,{input:v||''}),yes=m=>dlg(m),note=m=>dlg(m,{nc:true});
 const cl=x=>JSON.parse(JSON.stringify(x));
 async function readTxt(f){const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b).replace(/^﻿/,'')}catch(e){return new TextDecoder('euc-kr').decode(b)}}
-function saveP(){clearTimeout(pref);pref=setTimeout(()=>{S.pdoc&&S.pdoc.set(S.P).catch(()=>{})},600)}
+// 학습 기록 저장: S.B는 마지막으로 맞춘 서버 내용, S.P는 화면의 내용. 둘의 차이만 서버에 더해서, 다른 기기에서 쌓은 기록을 덮어쓰지 않는다
+const emP=()=>({s:{},d:{},t:[]}),tk=x=>[x.at||'',x.d,x.k,x.n,x.c,...(x.wr||[]).map(r=>r.id+'='+(r.a||''))].join('|');
+const uniqT=(a,b)=>{const h=new Set(a.map(tk));return[...a,...b.filter(x=>!h.has(tk(x))&&h.add(tk(x)))]};
+function asP(x){x=cl(x||{});const p=emP();for(const k in x.s||{})p.s[k]=Object.assign({b:0,r:0,w:0,s:0},x.s[k]);for(const k in x.d||{})p.d[k]=Object.assign({n:0,c:0},x.d[k]);p.t=x.t||[];return p}
+function diffP(B,P){const o={s:{},d:{}};for(const k in P.s){const a=B.s[k]||{r:0,w:0},b=P.s[k],e={};for(const f of['b','s','l'])if(b[f]!==undefined&&b[f]!==a[f]&&!(f=='s'&&!b.s&&!a.s))e[f]=b[f];if(b.r!=a.r||b.w!=a.w||!B.s[k]){e.r={$inc:b.r-a.r};e.w={$inc:b.w-a.w}}if(Object.keys(e).length)o.s[k]=e}
+ for(const k in P.d){const a=B.d[k]||{n:0,c:0},b=P.d[k];if(b.n!=a.n||b.c!=a.c)o.d[k]={n:{$inc:b.n-a.n},c:{$inc:b.c-a.c}}}
+ const h=new Set(B.t.map(tk)),t=P.t.filter(x=>!h.has(tk(x)));if(B.t.length>80)o.t=P.t;else if(t.length)o.t={$add:t};if(!Object.keys(o.s).length)delete o.s;if(!Object.keys(o.d).length)delete o.d;return Object.keys(o).length?o:null}
+function applyP(R,o){const p=cl(R),mg=(a,e)=>{for(const f in e)a[f]=e[f]&&e[f].$inc!==undefined?(a[f]||0)+e[f].$inc:e[f];return a};if(o){for(const k in o.s||{})p.s[k]=mg(p.s[k]||{b:0,r:0,w:0,s:0},o.s[k]);for(const k in o.d||{})p.d[k]=mg(p.d[k]||{n:0,c:0},o.d[k]);if(o.t)p.t=uniqT(p.t,o.t.$add||o.t)}p.t=p.t.slice(-40);return p}
+function gotP(x){const R=asP(x),o=diffP(S.B,S.P);S.B=R;S.P=applyP(R,o)}
+function pushP(){clearTimeout(pref);const o=S.pdoc&&diffP(S.B,S.P);if(!o)return Promise.resolve();S.B=cl(S.P);return S.pdoc.merge(o).catch(()=>{})}
+function saveP(){clearTimeout(pref);pref=setTimeout(pushP,600)}
 let curPl=null;function plEnd(){if(curPl){curPl.classList.remove('pl');curPl=null}}
 function play(w,btn){if(!w)return;plEnd();try{speechSynthesis.cancel()}catch(e){}if(btn){btn.classList.add('pl');curPl=btn}
  try{const u=new SpeechSynthesisUtterance(w.en);u.lang='en-US';u.onend=u.onerror=()=>{if(curPl===btn)plEnd()};speechSynthesis.speak(u)}catch(e){plEnd()}}
 function rec(w,ok){const s=S.P.s[w.id]||(S.P.s[w.id]={b:0,r:0,w:0,s:0});ok?(s.r++,s.b=Math.min(5,(s.b||0)+1),s.l=1):(s.w++,s.b=0,s.l=0);const d=S.P.d[day()]||(S.P.d[day()]={n:0,c:0});d.n++;if(ok)d.c++;saveP()}
 const isMem=s=>!!s&&s.b>=3,isWrong=s=>!!s&&(s.l===0||(s.l===undefined&&s.w>0&&!(s.b>=3)));
 function stats(){const En=Object.entries(S.P.s),live=new Set(S.sets.flatMap(s=>s.words.map(w=>w.id))),ws=Object.values(S.P.s),n=ws.reduce((a,x)=>a+x.r+x.w,0),r=ws.reduce((a,x)=>a+x.r,0);let st=0;for(let i=S.P.d[day()]?0:1;S.P.d[day(i)]?.n>0;i++)st++;return{n,acc:n?Math.round(r/n*100):0,mem:En.filter(([k,x])=>live.has(k)&&isMem(x)).length,wrong:En.filter(([k,x])=>live.has(k)&&isWrong(x)).length,st,today:S.P.d[day()]?.n||0}}
-function pool(all){const s=cur();if(!s)return[];const N=s.words.length;let ws=s.words.map((w,i)=>({...w,i:i+1}));let a=+S.sel.from||1,b=+S.sel.to||N;if(a>b)[a,b]=[b,a];ws=ws.filter(w=>w.i>=a&&w.i<=b);const f=S.sel.f;
+// 고른 범위. 단어장이 바뀌면 처음부터 끝까지로 되돌리고, 끝을 안 골랐으면 나중에 추가한 단어도 넣는다
+function range(s){const q=S.sel,N=s.words.length;if(q.sid!==s.id){q.sid=s.id;q.from=q.to=''}return[Math.min(+q.from||1,N),Math.min(+q.to||N,N)]}
+function pool(all){const s=cur();if(!s)return[];const N=s.words.length;let ws=s.words.map((w,i)=>({...w,i:i+1}));let[a,b]=range(s);if(a>b)[a,b]=[b,a];ws=ws.filter(w=>w.i>=a&&w.i<=b);const f=S.sel.f;
  if(f=='wrong')ws=ws.filter(w=>isWrong(S.P.s[w.id]));if(f=='star')ws=ws.filter(w=>S.P.s[w.id]?.s);if(f=='new')ws=ws.filter(w=>{const x=S.P.s[w.id];return !x||!(x.r+x.w)});return all?ws:sh(ws)}
 const nav=[['home','home','홈'],['words','book','단어장'],['study','cards','암기'],['test','test','시험']];
 const inApp=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\/|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent),isKakao=/KAKAOTALK/i.test(navigator.userAgent);
@@ -271,17 +283,17 @@ async function runOcr(file){if(!window.FBX||!FBX.extractWords)return note('AI �
  try{const b64=await shrinkImage(file),items=await FBX.extractWords(b64,'image/jpeg');S.ocr=items.length?{items:items.map(x=>({...x,on:true}))}:{err:'사진에서 영어 단어를 찾지 못했어요. 글자가 잘 보이게 밝은 곳에서 다시 찍어 주세요.'}}
  catch(e){S.ocr={err:ocrErr(e)}}S.ocrBusy=0;if(S.view=='words')render()}
 function tDetail(x){const wr=x.wr;return `<div class="c" style="margin-top:16px"><div style="text-align:center"><h2 style="margin-top:4px">${esc(x.k)} 시험 결과</h2><div class="mu">${esc(x.d)}</div>${donut(x.c,x.n)}<p><span class="ok">맞힌 ${x.c}개</span> · <span class="no">틀린 ${x.n-x.c}개</span></p></div>${wr?(wr.length?`<h3>틀린 단어 <span class="mu">(빨간 글씨는 내가 쓴 답)</span></h3>${wr.map(r=>`<div class="w"><span><span class="en">${esc(r.en)}</span> <span class="ko">${esc(r.ko.split('/').join(', '))}</span></span><span class="no">${esc(r.a||'-')}</span></div>`).join('')}`:'<p class="ok" style="text-align:center">모두 정답이었어요!</p>'):'<p class="mu">자세한 기록이 저장되기 전에 본 시험이라 오답 목록이 없어요.</p>'}<div class="row" style="margin-top:10px">${wr&&wr.length?'<button class="b" data-a="tretry">틀린 단어 다시 시험</button>':''}<button class="b s" data-a="go" data-v="home">홈으로</button></div></div>`}
-function scope(){const s=cur();if(!s)return'<div class="c">'+setPick()+'</div>';const q=S.sel,N=s.words.length;if(!N)return'<div class="c">'+setPick()+'<p class="mu">이 단어장에는 아직 단어가 없어요.</p></div>';const a=Math.min(+q.from||1,N),b=Math.min(+q.to||N,N);
+function scope(){const s=cur();if(!s)return'<div class="c">'+setPick()+'</div>';const q=S.sel,N=s.words.length;if(!N)return'<div class="c">'+setPick()+'<p class="mu">이 단어장에는 아직 단어가 없어요.</p></div>';const[a,b]=range(s);
  const opt=v=>s.words.map((w,i)=>`<option value="${i+1}" ${i+1==v?'selected':''}>${i+1}번 · ${esc(w.en)}</option>`).join('');
  return `<div class="c"><h3>단어장</h3>${setPick()}<h3 style="margin-top:14px">범위</h3><div class="row"><select id="rf" aria-label="시작 단어">${opt(a)}</select><span style="flex:0 0 auto;min-width:0" class="mu">부터</span><select id="rt" aria-label="끝 단어">${opt(b)}</select><span style="flex:0 0 auto;min-width:0" class="mu">까지</span></div>
  <h3 style="margin-top:14px">단어 종류</h3><select id="rflt" aria-label="단어 종류"><option value="all">전체</option><option value="wrong" ${q.f=='wrong'?'selected':''}>오답 단어만</option><option value="star" ${q.f=='star'?'selected':''}>별표 단어만</option><option value="new" ${q.f=='new'?'selected':''}>아직 안 푼 단어만</option></select>
  <div class="sel-count"><span class="mu">고른 단어</span><b>${pool(true).length}개</b></div></div>`}
 const mode=(m,t,icn,name,desc)=>`<button class="mode" data-a="go1" data-m="${m}"${t?' data-t="1"':''}><span class="mi">${ic(icn)}</span><b>${name}</b><span>${desc}</span></button>`;
 function vStudy(){return `<h2>암기</h2>${scope()}<div class="eyebrow" style="margin-top:18px">방법 고르기</div><div class="modes">${mode('card',0,'cards','플래시카드','뒤집으며 뜻 떠올리기')+mode('mcq',0,'list','객관식','뜻 4개 중 고르기')+mode('blank',0,'pencil','스펠링 빈칸','빠진 글자 채우기')+mode('match',0,'swap','매칭 게임','영어와 뜻 짝 맞추기')}</div>`}
-function vTest(){return `<h2>시험</h2>${scope()}<div class="c" style="padding:14px 18px"><label style="cursor:pointer"><input type="checkbox" id="hint">힌트(첫 글자) 보기 허용</label></div><div class="eyebrow" style="margin-top:18px">시험 종류</div><div class="modes">
+function vTest(){return `<h2>시험</h2>${scope()}<div class="c" style="padding:14px 18px"><label style="cursor:pointer"><input type="checkbox" id="hint" ${S.hint?'checked':''}>힌트(첫 글자) 보기 허용</label></div><div class="eyebrow" style="margin-top:18px">시험 종류</div><div class="modes">
  ${mode('en2ko',1,'book','영어 → 뜻','뜻을 한글로 쓰기')+mode('ko2en',1,'edit','뜻 → 영어','영어 스펠링 쓰기')+mode('listen',1,'headset','듣고 쓰기','영어와 뜻 모두 쓰기')+mode('dict',1,'sound','받아쓰기','들리는 단어 쓰기')+mode('mix',1,'mix','혼합','네 가지를 섞어서')}</div>`}
 const KN={en2ko:'영→한',ko2en:'한→영',listen:'듣기',dict:'받아쓰기',mix:'혼합',mcq:'객관식',blank:'빈칸',card:'카드',match:'매칭'};
-function readSel(){const g=id=>$('#'+id);if(g('rf')){S.sel.from=g('rf').value;S.sel.to=g('rt').value;S.sel.f=g('rflt').value}}
+function readSel(){const g=id=>$('#'+id);if(g('rf')){S.sel.from=g('rf').value;S.sel.to=+g('rt').value==g('rt').options.length?'':g('rt').value;S.sel.f=g('rflt').value}}
 function start(m,t,ws,hint){ws=ws||pool();if(!ws.length)return note('조건에 맞는 단어가 없어요.');S.back=t?'test':'study';scrollTo(0,0);
  if(m=='card'){ws=sh(ws).sort((a,b)=>(S.P.s[a.id]?.b||0)-(S.P.s[b.id]?.b||0));S.q={m,ws,i:0,flip:0,res:[]};S.view='card';return rCard()}
  if(m=='match')return rMatch(ws);
@@ -290,19 +302,26 @@ function rCard(np){const q=S.q;if(q.i>=q.ws.length)return showResult(q);const w=
  $('#app').innerHTML=`<div class="pb"><i style="width:${q.i/q.ws.length*100}%"></i></div><div class="qhead"><span class="tag">플래시카드</span><span class="mu">${q.i+1} / ${q.ws.length}</span></div><div class="fc ${q.flip?'f':''}" data-a="flip"><div class="fi"><div class="fa"><div class="big">${esc(w.en)}</div><div class="mu">눌러서 뒤집기</div></div><div class="fa bk"><div class="big ko">${esc(w.ko.split('/').join(', '))}</div><div class="mu">${esc(w.ex||'')}</div></div></div></div>
  <div class="row"><button class="b s" data-a="cplay">${ic('sound')} 발음 듣기</button><button class="b s ${S.P.s[w.id]?.s?'stz':''}" data-a="cstar" style="${S.P.s[w.id]?.s?'color:#e8a200':''}">${ic('star',S.P.s[w.id]?.s?'filled':'')} 별표</button></div>
  <div class="row"><button class="b r" data-a="cno">헷갈려요</button><button class="b k" data-a="cyes">알아요</button></div><button class="b s" data-a="exit" style="margin-top:8px">그만하기</button>`;if(!np)play(w,$('[data-a=cplay]'))}
+const ko1=w=>norm(w.ko.split('/')[0]);
 function rMatch(ws){const n=ws.length,k=n<10?1:Math.ceil(n/9),base=Math.floor(n/k),rem=n%k,pages=[];let p=0;for(let i=0;i<k;i++){const sz=base+(i>=k-rem?1:0);pages.push(ws.slice(p,p+sz));p+=sz}
  S.q={m:'match',ws,pages,p:0,miss:new Set(),nm:0};S.view='match';mPage()}
 function mPage(){const q=S.q,w=q.pages[q.p];q.L=sh(w);q.R=sh(w);q.done=[];q.sel=null;q.bad=[];q.good=[];q.lock=0;q.left=w.length;drawMatch()}
 function drawMatch(){const q=S.q,card=(sd,w,txt)=>{const k=sd+w.id;return `<div class="mt ${sd=='L'?'en':''} ${q.done.includes(w.id)?'done':''} ${q.sel&&q.sel.k==k?'sel':''} ${q.bad.includes(k)?'bad':''} ${q.good.includes(k)?'good':''}" data-a="mt" data-s="${sd}" data-id="${w.id}">${esc(txt)}</div>`};
  const dn=q.pages.slice(0,q.p).reduce((a,x)=>a+x.length,0)+(q.pages[q.p].length-q.left);
  $('#app').innerHTML=`<div class="pb"><i style="width:${dn/q.ws.length*100}%"></i></div><div class="qhead"><span class="tag">매칭 게임</span><span class="mu">${q.pages.length>1?`${q.p+1}/${q.pages.length}쪽 · `:''}틀린 횟수 ${q.nm}</span></div><p class="mu">영어와 뜻을 하나씩 눌러 짝을 맞춰 보세요.</p><div class="row" style="align-items:start"><div>${q.L.map(w=>card('L',w,w.en)).join('')}</div><div>${q.R.map(w=>card('R',w,w.ko.split('/')[0])).join('')}</div></div><button class="b s" data-a="exit" style="margin-top:8px">그만하기</button>`}
-function mClick(el){const q=S.q;if(!q||S.view!='match'||q.lock)return;const sd=el.dataset.s,id=el.dataset.id,k=sd+id;if(q.done.includes(id))return;
+function mClick(el){const q=S.q;if(!q||S.view!='match'||q.lock)return;const sd=el.dataset.s,k=sd+el.dataset.id;let id=el.dataset.id;if(q.done.includes(id))return;
  if(!q.sel||q.sel.sd==sd){q.sel=q.sel&&q.sel.k==k?null:{sd,id,k};return drawMatch()}
+ if(q.sel.id!=id){ // 보이는 뜻이나 철자가 같은 카드끼리는 어느 쪽을 골라도 맞은 짝이다
+  const L=sd=='L'?id:q.sel.id,R=sd=='R'?id:q.sel.id,l=q.ws.find(x=>x.id==L),r=q.ws.find(x=>x.id==R),swap=A=>{const i=A.findIndex(x=>x.id==L),j=A.findIndex(x=>x.id==R);[A[i],A[j]]=[A[j],A[i]]};
+  if(ko1(l)==ko1(r)){swap(q.R);id=q.sel.id=L}else if(norm(l.en)==norm(r.en)){swap(q.L);id=q.sel.id=R}}
  if(q.sel.id==id){const w=q.ws.find(x=>x.id==id);if(!q.miss.has(id))rec(w,true);q.good=['L'+id,'R'+id];q.sel=null;q.lock=1;drawMatch();
   setTimeout(()=>{if(S.q!==q)return;q.done.push(id);q.good=[];q.left--;drawMatch();if(q.left){q.lock=0;return}setTimeout(()=>{if(S.q!==q)return;if(q.p<q.pages.length-1){q.p++;mPage()}else{q.res=q.ws.map(x=>({w:x,ok:!q.miss.has(x.id),ans:''}));showResult(q)}},250)},300)}
  else{q.nm++;q.miss.add(id);q.miss.add(q.sel.id);rec(q.ws.find(x=>x.id==q.sel.id),false);q.bad=[q.sel.k,k];q.sel=null;q.lock=1;drawMatch();setTimeout(()=>{if(S.q!==q)return;q.bad=[];q.lock=0;drawMatch()},450)}}
-function mask(e){return e.split('').map((c,i)=>i==0||!/[a-z]/i.test(c)||Math.random()<.4?c:'_').join(' ')}
-function rQ(){const q=S.q;if(q.i>=q.ws.length)return finish();const w=q.ws[q.i];if(q.ci!==q.i){q.ci=q.i;const y=q.m=='mix'?['en2ko','ko2en','listen','dict'][Math.random()*4|0]:q.m;const others=sh(S.sets.flatMap(s=>s.words).filter(x=>x.id!=w.id&&norm(x.ko)!=norm(w.ko)));const uniq=[];for(const x of others){if(!uniq.some(u=>norm(u.ko.split('/')[0])==norm(x.ko.split('/')[0])))uniq.push(x);if(uniq.length==3)break}q.cur={ty:y,mk:y=='blank'?mask(w.en):'',pick:null,opts:y=='mcq'?sh([w,...uniq]):[]};q.fb=null}const c=q.cur,ty=c.ty;q.ty=ty;
+function mask(e){const cs=e.split(''),can=cs.map((c,i)=>i).filter(i=>/[a-z]/i.test(cs[i])&&(i||cs.length==1)),must=can[Math.random()*can.length|0];return cs.map((c,i)=>can.includes(i)&&(i==must||Math.random()>=.4)?'_':c).join(' ')}
+// 객관식의 틀린 보기 3개: 정답으로도 볼 수 있는 뜻과 서로 같은 뜻은 빼고, 모자라면 흔한 뜻으로 채운다
+const FILL=['사과','학교','물','친구','시간','아침','바다','음악','책상','여행'].map((ko,i)=>({id:'fill'+i,en:'',ko}));
+function wrongs(w){const seen=new Set(w.ko.split(/[\/,;]/).map(norm)),out=[];seen.add(ko1(w));for(const x of[...sh(S.sets.flatMap(s=>s.words)),...sh(FILL)]){if(out.length==3)break;const k=ko1(x);if(x.id==w.id||norm(x.en)==norm(w.en)||!k||seen.has(k))continue;seen.add(k);out.push(x)}return out}
+function rQ(){const q=S.q;if(q.i>=q.ws.length)return finish();const w=q.ws[q.i];if(q.ci!==q.i){q.ci=q.i;const y=q.m=='mix'?['en2ko','ko2en','listen','dict'][Math.random()*4|0]:q.m;const uniq=y=='mcq'?wrongs(w):[];q.cur={ty:y,mk:y=='blank'?mask(w.en):'',pick:null,opts:y=='mcq'?sh([w,...uniq]):[]};q.fb=null}const c=q.cur,ty=c.ty;q.ty=ty;
  const kos=w.ko.split('/').join(', '),nk=w.ko.split(/[\/,;]/).map(x=>x.trim()).filter(Boolean).length,ph=nk>1?`한글 뜻 ${nk}개를 모두 쓰세요 (쉼표로 구분)`:'한글 뜻';let body='';
  const spk=`<button class="spk" data-a="qplay" aria-label="다시 듣기">${ic('sound')}</button>`;
  if(ty=='en2ko')body=`<div class="big">${esc(w.en)}</div><input id="i1" placeholder="${ph}" autocomplete="off">`;
@@ -320,7 +339,7 @@ const qa=()=>S.q&&S.view=='quiz'&&S.q.ws&&S.q.i<S.q.ws.length;
 function grade(w,ty,a1,a2){const ens=norm(w.en),kos=w.ko.split(/[\/,;]/).map(norm).filter(Boolean);const enOk=norm(a1)==ens,koIn=a=>{const na=norm(a);if(!na||!kos.length)return false;if(na==kos.join(''))return true;const ps=String(a).split(/[\/,;]/).map(norm).filter(Boolean);return ps.every(p=>kos.includes(p))&&kos.every(k=>ps.includes(k))};let ok,almost=false;
  if(ty=='en2ko')ok=koIn(a1);else if(ty=='listen')ok=enOk&&koIn(a2);else{ok=enOk;almost=!ok&&ens.length>3&&lev(norm(a1),ens)==1}return{ok,almost}}
 function answer(ok,fbx,ans){const q=S.q,w=q.ws[q.i];rec(w,ok);q.res.push({w,ok,ans});q.fb=fbx;if(q.t){q.fb=null;q.i++;return rQ()}rQ();const ty=q.cur.ty,dl=ty=='mcq'?(ok?700:0):(ty=='blank'?(ok?1200:2600):0);if(dl){const i=q.i;setTimeout(()=>{if(S.q===q&&q.i===i&&S.view=='quiz'&&q.fb){q.fb=null;q.i++;rQ()}},dl)}}
-function finish(){const q=S.q,c=q.res.filter(r=>r.ok).length;if(q.t){S.P.t=[...S.P.t,{d:day(),k:KN[q.m],n:q.res.length,c,wr:q.res.filter(r=>!r.ok).map(r=>({id:r.w.id,en:r.w.en,ko:r.w.ko,a:r.ans||''}))}].slice(-40)}showResult(q)}
+function finish(){const q=S.q,c=q.res.filter(r=>r.ok).length;if(q.t){S.P.t=[...S.P.t,{at:Date.now(),d:day(),k:KN[q.m],n:q.res.length,c,wr:q.res.filter(r=>!r.ok).map(r=>({id:r.w.id,en:r.w.en,ko:r.w.ko,a:r.ans||''}))}].slice(-40)}showResult(q)}
 function donut(c,n){const pct=n?Math.round(c/n*100):0,C=+(2*Math.PI*54).toFixed(2),off=+(C*(1-pct/100)).toFixed(2);return `<svg viewBox="0 0 140 140" width="190" height="190" style="display:block;margin:8px auto"><circle cx="70" cy="70" r="54" fill="none" style="stroke:var(--bd)" stroke-width="12"/><circle cx="70" cy="70" r="54" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" style="stroke:var(--pr);--c:${C};--o:${off};stroke-dashoffset:${off};animation:dn .9s ease-out;transform:rotate(-90deg);transform-origin:70px 70px"/><text x="70" y="72" text-anchor="middle" font-size="32" font-weight="700" style="fill:var(--tx);font-family:var(--serif)">${pct}%</text><text x="70" y="94" text-anchor="middle" font-size="12" style="fill:var(--mu)">${c} / ${n} 정답</text></svg>`}
 function showResult(q){const res=q.res,n=res.length,c=res.filter(r=>r.ok).length,wr=res.filter(r=>!r.ok);S.R={m:q.m,t:q.t,hint:q.hint,wr:wr.map(r=>r.w.id)};S.view='result';saveP();
  $('#app').innerHTML=`<div class="c" style="text-align:center;margin-top:16px"><h2 style="margin-top:4px">${KN[q.m]} ${q.t?'시험':'학습'} 결과</h2>${donut(c,n)}<p><span class="ok">맞힌 ${c}개</span> · <span class="no">틀린 ${n-c}개</span></p></div>
@@ -367,7 +386,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
  else if(a=='login')login();
  else if(a=='extopen')location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
  else if(a=='leave'){e.preventDefault();if(await yes('계정을 삭제할까요? 단어장과 학습 기록, 로그인 계정이 모두 지워지고 되돌릴 수 없어요. 본인 확인을 위해 구글 로그인 창이 한 번 열려요.'))await leave()}
- else if(a=='logout'){if(await yes('로그아웃할까요?')){clearTimeout(pref);if(S.pdoc)await S.pdoc.set(S.P).catch(()=>{});await S.auth.signOut()}}
+ else if(a=='logout'){if(await yes('로그아웃할까요?')){clearTimeout(pref);await Promise.race([pushP(),new Promise(r=>setTimeout(r,3000))]);await S.auth.signOut()}}
  else if(!S.user)return;
  else if(a=='go'){S.view=el.dataset.v;S.q=null;S.edit=null;try{speechSynthesis.cancel()}catch(e){}render();scrollTo(0,0)}
  else if(a=='exit'){S.view=S.back||'home';S.q=null;try{speechSynthesis.cancel()}catch(e){}render()}
@@ -414,26 +433,30 @@ document.addEventListener('keydown',e=>{if(document.querySelector('.ov'))return;
  if(S.view=='quiz'){if(comp){if(/^i[12]$/.test(id))S.pe=1;return}if(id=='i1'&&$('#i2')&&!$('#i2').disabled){e.preventDefault();$('#i2').focus();return}e.preventDefault();const b=document.querySelector('[data-a=sub],[data-a=next]');if(b)b.click()}});
 document.addEventListener('compositionend',e=>{const t=e.target;if(/^(a1|a2|e1|e2|i1|i2)$/.test(t.id)){fixIn(t);chk()}if(S.pe){S.pe=0;if(t.id=='i1'&&$('#i2'))$('#i2').focus();else setTimeout(()=>document.querySelector('[data-a=addw],[data-a=esave],[data-a=sub],[data-a=next]')?.click(),0)}});
 ['input','keyup','compositionupdate','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(/^(a1|a2|e1|e2|i1|i2)$/.test(t.id)){if(ev=='input'&&!e.isComposing)fixIn(t);chk()}}));
-document.addEventListener('change',async e=>{const el=e.target,a=el.dataset.a;if(a=='ocrfile'){const f=el.files&&el.files[0];el.value='';if(f)runOcr(f);return}if(a=='setpick'){S.setId=el.value;S.sel.ch=[];S.sel.from=S.sel.to='';try{localStorage.setItem('vs',S.setId)}catch(e){}render();return}if(el.id=='rf'||el.id=='rt'||el.id=='rflt'){readSel();render();return}if(!el.files?.length)return;const s=cur();
+document.addEventListener('change',async e=>{const el=e.target,a=el.dataset.a;if(a=='ocrfile'){const f=el.files&&el.files[0];el.value='';if(f)runOcr(f);return}if(a=='setpick'){S.setId=el.value;S.sel.ch=[];S.sel.from=S.sel.to='';try{localStorage.setItem('vs',S.setId)}catch(e){}render();return}if(el.id=='hint'){S.hint=el.checked;return}if(el.id=='rf'||el.id=='rt'||el.id=='rflt'){readSel();render();return}if(!el.files?.length)return;const s=cur();
  try{
  if(a=='csv')await addChecked(parseCSV(await readTxt(el.files[0])));
- if(a=='restore'){const d=JSON.parse(await readTxt(el.files[0]));if(!d||!Array.isArray(d.sets))throw new Error('백업 파일 형식이 아니에요.');if(d.progress){const D=cl(d.progress),o=S.P;S.P={s:Object.assign({},o.s,D.s||{}),d:Object.assign({},o.d,D.d||{}),t:[...(o.t||[]),...(D.t||[])].slice(-40)}}let n=0;for(const x of d.sets)if(x&&x.id&&!S.sets.some(y=>y.id==x.id)){await saveSet({id:x.id,name:x.name||'단어장',words:(x.words||[]).map(w=>({id:w.id||rid(),en:w.en||'',ko:w.ko||'',ex:w.ex||''})).filter(w=>w.en&&w.ko),cts:x.cts||x.ts});n++}saveP();note('복원했어요. 단어장 '+n+'개를 가져왔어요.');render()}
+ if(a=='restore'){const d=JSON.parse(await readTxt(el.files[0]));if(!d||!Array.isArray(d.sets))throw new Error('백업 파일 형식이 아니에요.');if(d.progress){const D=asP(d.progress),o=S.P;S.P={s:Object.assign({},o.s,D.s||{}),d:Object.assign({},o.d,D.d||{}),t:uniqT(o.t,D.t||[]).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).slice(-40)}}let n=0;for(const x of d.sets)if(x&&x.id&&!S.sets.some(y=>y.id==x.id)){await saveSet({id:x.id,name:x.name||'단어장',words:(x.words||[]).map(w=>({id:w.id||rid(),en:w.en||'',ko:w.ko||'',ex:w.ex||''})).filter(w=>w.en&&w.ko),cts:x.cts||x.ts});n++}saveP();note('복원했어요. 단어장 '+n+'개를 가져왔어요.');render()}
  }catch(err){note('문제가 생겼어요: '+(err.message||err.code||err))}el.value=''});
 function ocrCount(){const b=$('#ocrok');if(!b||!S.ocr||!S.ocr.items)return;const n=S.ocr.items.filter(x=>x.on&&x.en.trim()&&x.ko.trim()).length;b.textContent='선택한 '+n+'개 등록';b.disabled=!n}
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.ocr!=null&&S.ocr&&S.ocr.items){const x=S.ocr.items[+t.dataset.ocr];if(x){x[t.dataset.f]=t.value;if(t.dataset.f=='ko'&&x.guess){x.guess=false;const g=t.parentNode.querySelector('.ocr-g');if(g)g.remove()}ocrCount()}}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.pdoc){clearTimeout(pref);S.pdoc.set(S.P).catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pushP()});
+const cj=x=>JSON.stringify(x,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+function redraw(){if(['home','words','study','test'].includes(S.view)&&!S.ocrBusy){const y=scrollY;render();scrollTo(0,y)}}
 // 시작
 (function boot(){render();
  const go=()=>{
  if(!window.FBX){S.authReady=true;S.lerr=window.FBX_ERR==='config'?'서버 설정이 아직 끝나지 않았어요.':'서버에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';render();return}
  S.auth=FBX.auth;const fs=FBX.db;
  S.auth.getRedirectResult().catch(e=>{S.lerr=lmsg(e);render()});
- let unsub=null;
- S.auth.onAuthStateChanged(async user=>{if(unsub){unsub();unsub=null}S.authReady=true;S.user=user||null;S.ready=false;S.sets=[];S.P={s:{},d:{},t:[]};S.view='home';S.q=null;S.pdoc=null;S.ocr=null;
+ let unsub=null,unP=null;
+ S.auth.onAuthStateChanged(async user=>{clearTimeout(pref);if(unsub){unsub();unsub=null}if(unP){unP();unP=null}S.authReady=true;S.user=user||null;S.ready=false;S.sets=[];S.P=emP();S.B=emP();S.view='home';S.q=null;S.pdoc=null;S.ocr=null;
   if(!user){S.db=null;S.busy=0;render();return}
   S.uid=user.uid;const base='users/'+user.uid+'/';S.db={doc:p=>fs.doc(base+p)};S.pdoc=fs.doc(base+'meta/progress');render();
-  try{const p=await S.pdoc.get();if(S.user!==user)return;if(p.exists){const D=cl(p.data()||{});S.P={s:D.s||{},d:D.d||{},t:D.t||[]}}}catch(e){}
-  unsub=fs.collection(base+'sets').onSnapshot(snap=>{S.sets=snap.docs.map(d=>{const x=cl(d.data());return{id:d.id,...x,words:x.words||[]}}).sort((a,b)=>(a.cts||a.ts||0)-(b.cts||b.ts||0)||(a.id>b.id?1:-1));if(!S.sets.some(x=>x.id==S.setId)){let sv;try{sv=localStorage.getItem('vs')}catch(e){}S.setId=S.sets.some(x=>x.id==sv)?sv:S.sets[0]?.id}S.ready=true;if(['home','words','study','test'].includes(S.view)&&!S.ocrBusy){const y=scrollY;render();scrollTo(0,y)}},err=>{S.ready=true;note('단어장을 불러오지 못했어요: '+(err.code||err.message));render()})})};
+  // 학습 기록은 계속 지켜보다가 다른 기기에서 바뀌면 바로 반영한다
+  await new Promise(go=>{unP=S.pdoc.onSnapshot(p=>{if(S.user!==user)return;const o=cj(S.P);gotP(p.exists?p.data():{});if(S.ready&&cj(S.P)!=o)redraw();go()},()=>{toast('학습 기록을 불러오지 못했어요. 새로고침해 주세요.');go()})});
+  if(S.user!==user)return;
+  unsub=fs.collection(base+'sets').onSnapshot(snap=>{S.sets=snap.docs.map(d=>{const x=cl(d.data());return{id:d.id,...x,words:x.words||[]}}).sort((a,b)=>(a.cts||a.ts||0)-(b.cts||b.ts||0)||(a.id>b.id?1:-1));if(!S.sets.some(x=>x.id==S.setId)){let sv;try{sv=localStorage.getItem('vs')}catch(e){}S.setId=S.sets.some(x=>x.id==sv)?sv:S.sets[0]?.id}S.ready=true;redraw()},err=>{S.ready=true;note('단어장을 불러오지 못했어요: '+(err.code||err.message));render()})})};
  if(window.FBX||window.FBX_ERR)go();else addEventListener('fbx-ready',go,{once:true})})();
 // 폰의 뒤로 가기: 열린 창 → 학습 화면 → 다른 탭 순서로 한 단계씩 돌아가고, 홈에서는 한 번 더 눌러야 앱에서 나간다
 let toastT;function toast(m){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=m;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',2000)}
