@@ -100,6 +100,17 @@ async function boot() {
       signInWithRedirect: () => A.signInWithRedirect(auth, google()),
       getRedirectResult: () => A.getRedirectResult(auth),
       signOut: () => A.signOut(auth),
+      // 계정 삭제: 본인 확인 → 단어장과 학습 기록 → 로그인 계정 → 이 기기에 남은 저장본 순서로 지운다
+      deleteAccount: async () => {
+        const user = auth.currentUser;
+        await A.reauthenticateWithPopup(user, google());
+        const root = `users/${user.uid}`;
+        const sets = await F.getDocsFromServer(F.collection(db, `${root}/sets`));
+        await Promise.all(sets.docs.map((d) => F.deleteDoc(d.ref)));
+        await F.deleteDoc(F.doc(db, `${root}/meta/progress`));
+        await A.deleteUser(user);
+        await F.terminate(db).then(() => F.clearIndexedDbPersistence(db)).catch(() => {});
+      },
     },
     db: {
       doc: docRef,

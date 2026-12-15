@@ -15,16 +15,18 @@ self.addEventListener('fetch', (e) => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin !== self.location.origin) return;
+  // 약관 문서가 앱 화면 저장본을 덮어쓰지 않게 주소별로 저장한다
+  const key = r.mode !== 'navigate' ? r : u.pathname === '/index.html' ? '/' : u.pathname;
   // 저장본(HTTP 캐시)을 쓰지 않고 서버에 새 버전이 있는지 항상 확인한다
   e.respondWith(
     fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' })
       .then((res) => {
         if (res && res.ok && res.type === 'basic') {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(r.mode === 'navigate' ? '/' : r, copy)).catch(() => {});
+          caches.open(CACHE).then((c) => c.put(key, copy)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(r.mode === 'navigate' ? '/' : r).then((m) => m || caches.match('/')))
+      .catch(() => caches.match(key).then((m) => m || caches.match('/')))
   );
 });
