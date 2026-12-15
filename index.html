@@ -174,6 +174,7 @@ details.c[open]>summary{margin-bottom:12px}details.c[open]>summary:after{transfo
 <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
 <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5M15 12H4"/></symbol>
@@ -231,7 +232,7 @@ function stats(){const En=Object.entries(S.P.s),live=new Set(S.sets.flatMap(s=>s
 function range(s){const q=S.sel,N=s.words.length;if(q.sid!==s.id){q.sid=s.id;q.from=q.to=''}return[Math.min(+q.from||1,N),Math.min(+q.to||N,N)]}
 function pool(all){const s=cur();if(!s)return[];const N=s.words.length;let ws=s.words.map((w,i)=>({...w,i:i+1}));let[a,b]=range(s);if(a>b)[a,b]=[b,a];ws=ws.filter(w=>w.i>=a&&w.i<=b);const f=S.sel.f;
  if(f=='wrong')ws=ws.filter(w=>isWrong(S.P.s[w.id]));if(f=='star')ws=ws.filter(w=>S.P.s[w.id]?.s);if(f=='new')ws=ws.filter(w=>{const x=S.P.s[w.id];return !x||!(x.r+x.w)});return all?ws:sh(ws)}
-const nav=[['home','home','홈'],['words','book','단어장'],['study','cards','암기'],['test','test','시험']];
+const nav=[['home','home','홈'],['words','book','단어장'],['study','cards','암기'],['test','test','시험'],['set','gear','설정']];
 const inApp=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\/|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent),isKakao=/KAKAOTALK/i.test(navigator.userAgent);
 function vLogin(){return `<div class="login"><div class="c"><div class="eyebrow">Texas</div><h1>Voca<i>.</i></h1><p>나만의 영어 단어장을 만들고<br>여러 방법으로 외워 보세요.</p>
  ${inApp?`<div class="warnbox">${isKakao?'카카오톡 안에서는':'이 앱 안의 브라우저에서는'} 구글 로그인이 막혀 있어요. ${isKakao?'아래 버튼을 눌러 다른 브라우저로 열어 주세요.':'오른쪽 위 메뉴에서 "다른 브라우저로 열기"를 눌러 크롬이나 사파리로 열어 주세요.'}</div>${isKakao?`<button class="b" data-a="extopen" style="width:100%">${ic('link')} 다른 브라우저로 열기</button>`:''}`:''}
@@ -248,10 +249,22 @@ function render(){drawTop();
  if(!S.ready){m.innerHTML='<div class="c mu" style="text-align:center">단어장을 불러오는 중이에요...</div>';return}
  if(S.view=='quiz'||S.view=='card'||S.view=='match'||S.view=='result'||S.view=='tres'){return}
  const ae=document.activeElement,fid=ae&&ae.id&&m.contains(ae)?ae.id:null,keep={};m.querySelectorAll('input[id],textarea[id]').forEach(i=>{if(i.type!='checkbox'&&i.type!='file')keep[i.id]=i.value});
- m.innerHTML=({home:vHome,words:vWords,study:vStudy,test:vTest})[S.view]()+foot();
+ m.innerHTML=({home:vHome,words:vWords,study:vStudy,test:vTest,set:vSet})[S.view]()+foot();
  for(const k in keep){const i=document.getElementById(k);if(i&&!i.value)i.value=keep[k]}
  const ff=S.focus||fid;S.focus=null;if(ff)document.getElementById(ff)?.focus();if(S.view=='words')chk()}
 function setPick(){return S.sets.length?`<select data-a="setpick" aria-label="단어장 선택">${S.sets.map(s=>`<option value="${s.id}" ${s.id==cur().id?'selected':''}>${esc(s.name)} (${s.words.length})</option>`).join('')}</select>`:'<p class="mu" style="margin:4px 0">아직 단어장이 없어요. [단어장] 탭에서 만들어 보세요.</p>'}
+// 앱으로 설치: 브라우저가 설치 창을 띄울 수 있으면 띄우고, 아니면 설치하는 방법을 알려 준다
+let PWA=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA=e});addEventListener('appinstalled',()=>{PWA=null;S.inst=1;if(S.view=='set')render()});
+const isApp=()=>S.inst||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function installHow(){const u=navigator.userAgent;if(inApp)return['카카오톡 같은 앱 안에서는 설치할 수 없어요.','메뉴에서 [다른 브라우저로 열기]를 눌러요.','열린 크롬이나 사파리에서 이 버튼을 다시 눌러요.'];
+ if(/iPad|iPhone|iPod/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1)return['사파리의 공유 버튼을 눌러요.','[홈 화면에 추가]를 눌러요.','오른쪽 위의 [추가]를 눌러요.'];
+ if(/Macintosh/.test(u)&&/Safari/.test(u)&&!/Chrome|Firefox/.test(u))return['화면 맨 위 메뉴에서 [파일]을 눌러요.','[Dock에 추가]를 눌러요.'];
+ if(/Firefox/.test(u)&&!/Android/.test(u))return['파이어폭스에서는 앱으로 설치할 수 없어요.','크롬이나 엣지로 열어서 이 버튼을 다시 눌러요.'];
+ return['이미 설치했다면 홈 화면이나 바탕 화면의 아이콘으로 열 수 있어요.','아직이라면 브라우저 메뉴를 열어요.','[앱 설치] 또는 [홈 화면에 추가]를 눌러요.']}
+async function install(){if(!PWA){S.how=installHow();return render()}const e=PWA;PWA=null;S.how=null;e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted')S.inst=1;render()}
+function vSet(){const dk=document.documentElement.dataset.theme=='dark',u=S.user;return `<h2>설정</h2><div class="c"><h3>앱</h3>${isApp()?'<p class="mu" style="margin:0">이 기기에 앱으로 설치했어요. 홈 화면의 아이콘으로 열 수 있어요.</p>':'<button class="b" data-a="install">앱으로 설치하기</button>'+(S.how?`<ol class="mu" role="status" style="margin:12px 0 0;padding-left:20px;line-height:1.9">${S.how.map(x=>`<li>${x}</li>`).join('')}</ol>`:'')}</div>
+ <div class="c"><h3>화면</h3><button class="b s" data-a="theme">${ic(dk?'sun':'moon')} ${dk?'밝은 화면으로':'어두운 화면으로'}</button></div>
+ <div class="c"><h3>계정</h3><p class="mu" style="margin:0 0 10px">${esc(u.email||u.displayName||'')} 계정으로 로그인했어요.</p><button class="b s" data-a="logout">${ic('out')} 로그아웃</button></div>`}
 function vHome(){const t=stats();const bars=[6,5,4,3,2,1,0].map(i=>({d:day(i),n:S.P.d[day(i)]?.n||0,td:i==0}));const mx=Math.max(1,...bars.map(b=>b.n));const nm=(S.user.displayName||'').split(' ')[0];
  return `<h2>${nm?esc(nm)+'님, ':''}오늘도 외워 볼까요?</h2>
  <div class="c"><div class="hero"><div><div class="eyebrow">오늘 푼 문제</div><div class="n">${t.today}<small>문제</small></div></div><span class="streak">${ic('flame')} 연속 ${t.st}일</span></div>
@@ -382,13 +395,14 @@ async function login(){if(!S.auth)return;S.busy=1;S.lerr='';render();
  try{await S.auth.signInWithPopup()}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code)){try{await S.auth.signInWithRedirect();return}catch(e2){S.lerr=lmsg(e2)}}else S.lerr=lmsg(e)}S.busy=0;render()}
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el||el.tagName=='INPUT'&&el.type=='file')return;const a=el.dataset.a,s=cur(),q=S.q;
  try{
- if(a=='theme')setTheme(document.documentElement.dataset.theme=='dark'?'light':'dark',1);
+ if(a=='theme'){setTheme(document.documentElement.dataset.theme=='dark'?'light':'dark',1);if(S.view=='set')render()}
  else if(a=='login')login();
+ else if(a=='install')await install();
  else if(a=='extopen')location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
  else if(a=='leave'){e.preventDefault();if(await yes('계정을 삭제할까요? 단어장과 학습 기록, 로그인 계정이 모두 지워지고 되돌릴 수 없어요. 본인 확인을 위해 구글 로그인 창이 한 번 열려요.'))await leave()}
  else if(a=='logout'){if(await yes('로그아웃할까요?')){clearTimeout(pref);await Promise.race([pushP(),new Promise(r=>setTimeout(r,3000))]);await S.auth.signOut()}}
  else if(!S.user)return;
- else if(a=='go'){S.view=el.dataset.v;S.q=null;S.edit=null;try{speechSynthesis.cancel()}catch(e){}render();scrollTo(0,0)}
+ else if(a=='go'){S.view=el.dataset.v;S.how=null;S.q=null;S.edit=null;try{speechSynthesis.cancel()}catch(e){}render();scrollTo(0,0)}
  else if(a=='exit'){S.view=S.back||'home';S.q=null;try{speechSynthesis.cancel()}catch(e){}render()}
  else if(a=='newset'){const n=(await ask('새 단어장 이름'))?.trim();if(!n)return;const id=rid();S.setId=id;try{localStorage.setItem('vs',id)}catch(e){}await saveSet({id,name:n,words:[]})}
  else if(a=='rename'){const n=(await ask('새 이름',s.name))?.trim();if(n){s.name=n;await saveSet(s)}}
@@ -442,7 +456,7 @@ function ocrCount(){const b=$('#ocrok');if(!b||!S.ocr||!S.ocr.items)return;const
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.ocr!=null&&S.ocr&&S.ocr.items){const x=S.ocr.items[+t.dataset.ocr];if(x){x[t.dataset.f]=t.value;if(t.dataset.f=='ko'&&x.guess){x.guess=false;const g=t.parentNode.querySelector('.ocr-g');if(g)g.remove()}ocrCount()}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pushP()});
 const cj=x=>JSON.stringify(x,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
-function redraw(){if(['home','words','study','test'].includes(S.view)&&!S.ocrBusy){const y=scrollY;render();scrollTo(0,y)}}
+function redraw(){if(['home','words','study','test','set'].includes(S.view)&&!S.ocrBusy){const y=scrollY;render();scrollTo(0,y)}}
 // 시작
 (function boot(){render();
  const go=()=>{
