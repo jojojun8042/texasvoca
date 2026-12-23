@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Texas Voca – 나만의 영어 단어장</title>
 <meta name="description" content="단어장을 만들고 플래시카드, 객관식, 받아쓰기, 매칭 게임으로 외우는 영어 단어 암기 사이트예요.">
-<meta name="theme-color" content="#f5f3ee">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://voca.texaschess.kr/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Texas Voca">
@@ -24,37 +24,43 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{--bg:#f5f3ee;--card:#fff;--card2:#faf8f4;--tx:#1b1d22;--mu:#6f727a;--pr:#d9482b;--pc:#fff;--soft:rgba(217,72,43,.1);--ok:#1f9254;--no:#cf3a3a;--bd:#e6e2d9;--sh:0 1px 2px rgba(30,25,15,.05),0 6px 20px rgba(30,25,15,.06);--serif:'Fraunces',Georgia,'Times New Roman',serif;color-scheme:light}
-:root[data-theme=dark]{--bg:#121316;--card:#1b1d22;--card2:#17191d;--tx:#ecebe7;--mu:#9a9ca3;--pr:#ff7a57;--pc:#1a0f0b;--soft:rgba(255,122,87,.14);--ok:#43c47f;--no:#ff6b6b;--bd:#2b2e35;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}
+:root{--bg:#fff;--card:#fff;--card2:#f5f6f7;--hi:#ffe45c;--tx:#17181c;--mu:#646973;--pr:#d9482b;--pc:#fff;--soft:rgba(217,72,43,.1);--ok:#1f9254;--no:#cf3a3a;--bd:#dddfe3;--sh:0 8px 24px rgba(20,22,28,.16);--serif:'Fraunces',Georgia,'Times New Roman',serif;color-scheme:light}
+:root[data-theme=dark]{--bg:#121316;--hi:#6e5c00;--card:#1b1d22;--card2:#17191d;--tx:#ecebe7;--mu:#9a9ca3;--pr:#ff7a57;--pc:#1a0f0b;--soft:rgba(255,122,87,.14);--ok:#43c47f;--no:#ff6b6b;--bd:#2b2e35;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;word-break:keep-all;background:var(--bg);color:var(--tx);font:15px/1.55 'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 svg.i{width:18px;height:18px;flex:none;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .on svg.i.fillon,svg.i.filled{fill:currentColor}
 /* 상단 */
 #top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;padding-top:env(safe-area-inset-top,0px)}
-#top .in{max-width:720px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+#top .in{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
 .brand{display:flex;align-items:baseline;gap:7px;text-decoration:none;color:var(--tx);margin-right:auto}
-.brand .tx{font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--mu)}
 .brand b{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1}
 .brand b i{font-style:normal;color:var(--pr)}
 .icb{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;padding:0}
 .icb:hover{border-color:var(--mu)}
 .me{display:flex;align-items:center;gap:6px}
 .me img,.me .av{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--soft);color:var(--pr);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
-main{max-width:720px;margin:0 auto;padding:6px 16px calc(110px + env(safe-area-inset-bottom,0px))}
+main{max-width:760px;margin:0 auto;padding:6px 16px calc(100px + env(safe-area-inset-bottom,0px))}
 /* 하단 탭 */
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:460px;background:var(--card);border:1px solid var(--bd);border-radius:20px;box-shadow:var(--sh);display:flex;padding:6px;z-index:9}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--bd);display:flex;padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:9}
 nav:empty{display:none}
 nav button{flex:1;background:none;border:0;border-radius:14px;padding:8px 4px 7px;color:var(--mu);font:inherit;font-size:12px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 nav button svg.i{width:22px;height:22px}
-nav button.on{color:var(--pr);background:var(--soft)}
+nav button.on{color:var(--tx);font-weight:800}
+nav button:focus-visible,.b:focus-visible,.icb:focus-visible,.look:focus-visible,.mode:focus-visible,.ib:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+@media(min-width:900px){
+nav{inset:0 auto 0 0;width:210px;border:0;border-right:1px solid var(--bd);flex-direction:column;gap:2px;padding:92px 16px 0 28px;z-index:11}
+nav button{flex:none;flex-direction:row;gap:11px;font-size:16px;padding:10px 4px}
+body:has(#nav:not(:empty)) #top{z-index:12;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}body:has(#nav:not(:empty)) #top .in{max-width:none;padding:24px 32px 12px 32px}
+body:has(#nav:not(:empty)) main{max-width:none;margin-left:210px;padding:6px max(44px,calc((100vw - 1180px)/2)) 50px 44px}body:has(#nav:not(:empty)) main>*{max-width:940px}
+.toast{bottom:28px}}
 /* 카드, 제목 */
-.c{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:14px}
 h2{margin:18px 2px 14px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 h3{margin:0 0 10px;font-size:15px;font-weight:700}
 .mu{color:var(--mu);font-size:13px}
-.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mu);text-transform:uppercase;margin:0 2px 6px}
+.label{font-size:17px;font-weight:800;margin:24px 2px 10px}
 /* 버튼, 입력 */
 button.b,label.b{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--pr);color:var(--pc);border:1px solid var(--pr);border-radius:12px;min-height:44px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer;margin:3px 2px;transition:transform .08s,filter .15s}
 button.b:active,label.b:active{transform:scale(.97)}
@@ -72,23 +78,19 @@ code{background:var(--soft);color:var(--pr);border-radius:6px;padding:1px 6px;fo
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:90px}
 .chip{display:inline-flex;align-items:center;height:36px;padding:0 16px;border:1px solid var(--bd);background:var(--card);border-radius:999px;margin:2px 4px 2px 0;cursor:pointer;font-size:14px;font-weight:600;color:var(--mu)}
 .chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
-/* 홈 통계 */
-.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
-.hero .n{font-family:var(--serif);font-size:56px;font-weight:700;line-height:1;letter-spacing:-.03em}
-.hero .n small{font-family:inherit;font-size:20px;color:var(--mu);font-weight:500;margin-left:4px}
-.streak{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--pr);font-weight:800;border-radius:999px;padding:7px 13px;font-size:14px;white-space:nowrap}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.tile{background:var(--card2);border:1px solid var(--bd);border-radius:14px;padding:12px 10px}
-.tile b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}
-.tile span{font-size:12px;color:var(--mu)}
-@media(max-width:480px){.tiles{grid-template-columns:repeat(2,1fr)}.hero .n{font-size:48px}}
+/* 홈 */
+.news{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:var(--hi);border-radius:12px;padding:12px 8px 12px 16px;margin-bottom:18px}.news p{margin:0}.news button{flex:none;min-width:44px;min-height:36px;background:none;border:0;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+.hset{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600;margin-top:12px}.hset span{color:var(--mu);font-weight:500;flex:none}
+.look{display:block;width:100%;margin:18px 0;padding:42px 0 36px;text-align:center;background:none;color:inherit;font:inherit;border:0;border-block:2px solid var(--tx);cursor:pointer}
+.look b{font-family:var(--serif);font-weight:700;font-size:clamp(54px,8vw,88px);line-height:1.12;letter-spacing:-.035em;overflow-wrap:anywhere;background:linear-gradient(transparent 58%,var(--hi) 58% 88%,transparent 88%);padding:0 .16em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.look span{display:block;margin-top:16px;color:var(--mu)}.look span.ans{color:var(--tx);font-size:20px;font-weight:700;margin-top:12px}
+.hgo{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px}.hgo .b{margin:0;min-height:54px;font-size:16px}.hgo .b.s{border-color:var(--tx)}
+.hlow{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0 48px;margin-top:16px}
+.wl{display:grid;grid-template-columns:minmax(96px,1fr) 1.4fr auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd);align-items:baseline}.wl b{font:700 18px/1.3 var(--serif);overflow-wrap:anywhere}.wl em{font-style:normal;color:var(--no);font-weight:700;font-size:14px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:13px;color:var(--mu)}.week b{display:grid;place-items:center;height:40px;color:var(--tx);font-size:15px;border-bottom:3px solid var(--bd);margin-bottom:3px;font-variant-numeric:tabular-nums}.week .d b{border-color:var(--tx)}.week .td b{border-color:var(--pr);background:var(--hi)}
+@media(max-width:700px){.hlow{display:block}.hgo{grid-template-columns:1fr 1fr}.hgo .b:first-child:nth-last-child(3){grid-column:1/-1}}
 details.help{margin-top:12px}details.help summary{cursor:pointer;color:var(--mu);font-size:13px;list-style:none}details.help summary::-webkit-details-marker{display:none}
 details.help div{margin-top:8px;font-size:12.5px;color:var(--mu);line-height:1.75}
-.bars{display:flex;gap:8px;align-items:flex-end;height:120px}
-.bars div{flex:1;text-align:center;font-size:11px;color:var(--mu);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
-.bars i{display:block;background:var(--bd);border-radius:7px;min-height:4px;margin-bottom:6px}
-.bars div.td i{background:var(--pr)}
-.bars em{font-style:normal;font-weight:700;color:var(--tx);font-size:12px}
 /* 목록 */
 .w{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--bd)}.w:last-child{border:0}
 .w .en{font-family:var(--serif);font-size:18px;font-weight:700}
@@ -113,7 +115,7 @@ details.c[open]>summary{margin-bottom:12px}details.c[open]>summary:after{transfo
 .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--pr);background:var(--soft);border-radius:999px;padding:3px 10px}
 .fc{perspective:1000px;cursor:pointer;margin:14px 0}
 .fi{position:relative;height:280px;transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}.fc.f .fi{transform:rotateY(180deg)}
-.fa{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--bd);border-radius:22px;box-shadow:var(--sh);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}
+.fa{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--bd);border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}
 .fa.bk{transform:rotateY(180deg);background:var(--card2)}
 .fa .big{margin:0 0 10px}
 .mt{padding:16px 10px;text-align:center;border:1.5px solid var(--bd);border-radius:14px;cursor:pointer;background:var(--card);margin:6px 0;font-weight:600;transition:border-color .15s,background .15s}
@@ -130,9 +132,9 @@ details.c[open]>summary{margin-bottom:12px}details.c[open]>summary:after{transfo
 .spk svg.i{width:36px;height:36px}
 .pl{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}
 .modes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;cursor:pointer;font:inherit;color:var(--tx);box-shadow:var(--sh);transition:border-color .15s,transform .08s}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;cursor:pointer;font:inherit;color:var(--tx);transition:border-color .15s,transform .08s}
 .mode:hover{border-color:var(--pr)}.mode:active{transform:scale(.98)}
-.mode .mi{width:36px;height:36px;border-radius:11px;background:var(--soft);color:var(--pr);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.mode .mi{color:var(--pr);margin-bottom:4px}.mode .mi svg.i{width:24px;height:24px}
 .mode b{font-size:15px}.mode span{font-size:12.5px;color:var(--mu)}
 .sel-count{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
 .sel-count b{font-size:20px}
@@ -193,7 +195,7 @@ details.c[open]>summary{margin-bottom:12px}details.c[open]>summary:after{transfo
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
 <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
 </svg>
-<div id="top"><div class="in"><a class="brand" href="./" aria-label="Texas Voca 홈"><span class="tx">TEXAS</span><b>Voca<i>.</i></b></a><button class="icb" id="thbtn" data-a="theme" aria-label="화면 테마 바꾸기"></button><span class="me" id="me"></span></div></div>
+<div id="top"><div class="in"><a class="brand" href="./" aria-label="Texas Voca 홈"><b>Voca<i>.</i></b></a><button class="icb" id="thbtn" data-a="theme" aria-label="화면 테마 바꾸기"></button><span class="me" id="me"></span></div></div>
 <main id="app"><div class="c mu" style="text-align:center">불러오는 중이에요...</div></main>
 <nav id="nav"></nav>
 <script src="firebase-config.js"></script>
@@ -238,12 +240,12 @@ function pool(all){const s=cur();if(!s)return[];const N=s.words.length;let ws=s.
  if(f=='wrong')ws=ws.filter(w=>isWrong(S.P.s[w.id]));if(f=='star')ws=ws.filter(w=>S.P.s[w.id]?.s);if(f=='new')ws=ws.filter(w=>{const x=S.P.s[w.id];return !x||!(x.r+x.w)});return all?ws:sh(ws)}
 const nav=[['home','home','홈'],['words','book','단어장'],['study','cards','암기'],['test','test','시험'],['set','gear','설정']];
 const inApp=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\/|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent),isKakao=/KAKAOTALK/i.test(navigator.userAgent);
-function vLogin(){return `<div class="login"><div class="c"><div class="eyebrow">Texas</div><h1>Voca<i>.</i></h1><p>나만의 영어 단어장을 만들고<br>여러 방법으로 외워 보세요.</p>
+function vLogin(){return `<div class="login"><div class="c"><h1>Voca<i>.</i></h1><p>나만의 영어 단어장을 만들고<br>여러 방법으로 외워 보세요.</p>
  ${inApp?`<div class="warnbox">${isKakao?'카카오톡 안에서는':'이 앱 안의 브라우저에서는'} 구글 로그인이 막혀 있어요. ${isKakao?'아래 버튼을 눌러 다른 브라우저로 열어 주세요.':'오른쪽 위 메뉴에서 "다른 브라우저로 열기"를 눌러 크롬이나 사파리로 열어 주세요.'}</div>${isKakao?`<button class="b" data-a="extopen" style="width:100%">${ic('link')} 다른 브라우저로 열기</button>`:''}`:''}
  <button class="b gbtn" data-a="login" ${S.busy?'disabled':''}><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>${S.busy?'로그인하는 중이에요...':'구글 계정으로 시작하기'}</button>
  <div class="wn" style="margin-top:10px">${esc(S.lerr||'')}</div><p class="mu" style="margin:6px 0 0;font-size:12.5px">단어장과 학습 기록은 내 계정에만 저장돼요.</p><p class="foot">로그인하면 이용약관과 개인정보처리방침에 동의하고, 만 14세 이상임을 확인하는 것으로 봐요.<br>${LEGAL_LINKS}</p></div></div>`}
 const LEGAL_LINKS='<a href="/terms" target="_blank" rel="noopener">이용약관</a> · <a href="/privacy" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="/licenses" target="_blank" rel="noopener">라이선스</a> · <a href="mailto:jojojun8042@gmail.com">문의하기</a>';
-function foot(){return `<div class="foot"><a href="https://jojojun.texaschess.kr/">만든 사람 jojojun</a> · ${LEGAL_LINKS}${S.user?' · <a href="#" data-a="leave">계정 삭제</a>':''}<div class="sites" role="navigation" aria-label="다른 사이트"><a href="https://texaschess.kr/">Texas Chess</a><a href="https://planner.texaschess.kr/">Texas Planner</a><a href="https://land.texaschess.kr/">Texas Land</a></div></div>`}
+function foot(){return `<div class="foot"><a href="https://jojojun.texaschess.kr/">만든 사람 jojojun</a> · ${LEGAL_LINKS}${S.user?' · <a href="#" data-a="leave">계정 삭제</a>':''}<div class="sites" role="navigation" aria-label="다른 사이트"><a href="https://texaschess.kr/">Texas Chess</a><a href="https://planner.texaschess.kr/">Texas Planner</a><a href="https://land.texaschess.kr/">Texas Land</a><a href="https://economy.texaschess.kr/">Texas Economy</a></div></div>`}
 function drawTop(){const u=S.user,me=$('#me');if(!u){me.innerHTML='';return}const nm=u.displayName||u.email||'';me.innerHTML=(u.photoURL?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc(nm.charAt(0)||'?')}</span>`)+`<button class="icb" data-a="logout" aria-label="로그아웃" title="로그아웃">${ic('out')}</button>`}
 function render(){drawTop();
  const m=$('#app');
@@ -269,16 +271,26 @@ async function install(){if(!PWA){S.how=installHow();return render()}const e=PWA
 function vSet(){const dk=document.documentElement.dataset.theme=='dark',u=S.user;return `<h2>설정</h2><div class="c"><h3>앱</h3>${isApp()?'<p class="mu" style="margin:0">이 기기에 앱으로 설치했어요. 홈 화면의 아이콘으로 열 수 있어요.</p>':'<button class="b" data-a="install">앱으로 설치하기</button>'+(S.how?`<ol class="mu" role="status" style="margin:12px 0 0;padding-left:20px;line-height:1.9">${S.how.map(x=>`<li>${x}</li>`).join('')}</ol>`:'')}</div>
  <div class="c"><h3>화면</h3><button class="b s" data-a="theme">${ic(dk?'sun':'moon')} ${dk?'밝은 화면으로':'어두운 화면으로'}</button></div>
  <div class="c"><h3>계정</h3><p class="mu" style="margin:0 0 10px">${esc(u.email||u.displayName||'')} 계정으로 로그인했어요.</p><button class="b s" data-a="logout">${ic('out')} 로그아웃</button></div>`}
-function vHome(){const t=stats();const bars=[6,5,4,3,2,1,0].map(i=>({d:day(i),n:S.P.d[day(i)]?.n||0,td:i==0}));const mx=Math.max(1,...bars.map(b=>b.n));const nm=(S.user.displayName||'').split(' ')[0];
- return `<h2>${nm?esc(nm)+'님, ':''}오늘도 외워 볼까요?</h2>
- <div class="c"><div class="hero"><div><div class="eyebrow">오늘 푼 문제</div><div class="n">${t.today}<small>문제</small></div></div><span class="streak">${ic('flame')} 연속 ${t.st}일</span></div>
- <div class="tiles">${[['정답률',t.acc+'%'],['외운 단어',t.mem],['오답 단어',t.wrong],['누적 풀이',t.n]].map(([a,b])=>`<div class="tile"><b>${b}</b><span>${a}</span></div>`).join('')}</div>
- <details class="help"><summary>숫자가 어떻게 계산되나요?</summary><div><b>외운 단어</b>: 연속 3번 이상 맞힌 단어예요. 한 번 틀리면 0부터 다시 세요.<br><b>오답 단어</b>: 가장 최근에 틀린 단어예요. 다시 맞히면 목록에서 빠져요. 플래시카드의 "헷갈려요"도 오답으로 계산돼요.<br><b>누적 풀이</b>: 처음부터 지금까지 푼 문제 수예요.</div></details></div>
- <div class="c"><h3>최근 7일 학습량</h3><div class="bars">${bars.map(b=>`<div class="${b.td?'td':''}"><em>${b.n}</em><i style="height:${b.n/mx*76}px"></i>${b.td?'오늘':b.d.slice(5).replace('-','/')}</div>`).join('')}</div></div>
- <div class="c"><h3>최근 시험</h3>${S.P.t.length?S.P.t.map((x,i)=>[x,i]).reverse().slice(0,8).map(([x,i])=>`<div class="w tr" data-a="tdet" data-i="${i}"><span><span class="mu">${esc(x.d)}</span> · <span class="ko">${esc(x.k)}</span></span><b>${x.c}/${x.n}</b></div>`).join(''):'<p class="mu" style="margin:0">아직 본 시험이 없어요. [시험] 탭에서 실력을 확인해 보세요.</p>'}</div>`}
+// 새 소식. 바꿀 때마다 id를 새로 적으면, 닫을 때까지 홈에 한 번 보인다
+const NEWS={id:'2026-12-23-design',text:'첫 화면에서 바로 단어를 외울 수 있게 바꿨어요. 가운데 단어를 누르면 뜻이 보여요.'};
+const newsOpen=()=>{try{return localStorage.getItem('news')!==NEWS.id}catch(e){return false}};
+const wrongOf=s=>s?s.words.filter(w=>isWrong(S.P.s[w.id])):[];
+// 홈 가운데에 띄울 단어: 틀린 단어, 아직 못 외운 단어, 첫 단어 순서
+const lookOf=s=>wrongOf(s)[0]||s.words.find(w=>!isMem(S.P.s[w.id]))||s.words[0];
+function vHome(){const t=stats(),s=cur(),wr=wrongOf(s),w=s&&s.words.length?lookOf(s):null;const wk=[6,5,4,3,2,1,0].map(i=>({n:S.P.d[day(i)]?.n||0,td:i==0,l:i==0?'오늘':'일월화수목금토'[new Date(Date.now()-i*864e5).getDay()]}));
+ return `${newsOpen()?`<div class="news" role="status"><p>${NEWS.text}</p><button data-a="newsx">닫기</button></div>`:''}
+ ${w?`<div class="hset">${esc(s.name)}<span>단어 ${s.words.length}개</span></div>
+ <button class="look" data-a="look" aria-expanded="${S.peek==w.id}"><b lang="en">${esc(w.en)}</b><span class="${S.peek==w.id?'ans':''}">${S.peek==w.id?esc(w.ko.split('/').join(', ')):'뜻이 떠오르면 눌러서 확인해요'}</span></button>
+ <div class="hgo">${wr.length?`<button class="b" data-a="hcard" data-v="wrong">틀린 단어 ${wr.length}개 외우기</button>`:''}<button class="b ${wr.length?'s':''}" data-a="hcard">전체 외우기</button><button class="b s" data-a="go" data-v="test">시험 보기</button></div>`
+ :`<h2>${s?'첫 단어를 추가해 보세요':'첫 단어장을 만들어 보세요'}</h2><p class="mu">사진을 올리면 AI가 단어와 뜻을 찾아 줘요. 직접 적을 수도 있어요.</p><button class="b" data-a="go" data-v="words">단어장으로 가기</button>`}
+ <div class="hlow"><section>${wr.length?`<h3 class="label">틀린 단어</h3>${wr.slice(0,6).map(x=>`<div class="wl"><b lang="en">${esc(x.en)}</b><span>${esc(x.ko.split('/').join(', '))}</span><em>${S.P.s[x.id].w}번</em></div>`).join('')}`:''}
+ <h3 class="label">최근 시험</h3>${S.P.t.length?S.P.t.map((x,i)=>[x,i]).reverse().slice(0,8).map(([x,i])=>`<div class="w tr" data-a="tdet" data-i="${i}"><span><span class="ko">${esc(x.k)}</span> <span class="mu">${esc(x.d.slice(5).replace('-','/'))}</span></span><b>${x.c}/${x.n}</b></div>`).join(''):'<p class="mu" style="margin:0">아직 본 시험이 없어요.</p>'}</section>
+ <section><h3 class="label">${t.st?`연속 ${t.st}일째`:'최근 7일'}</h3><div class="week">${wk.map(b=>`<div class="${b.td?'td':b.n?'d':''}"><b>${b.n}</b>${b.l}</div>`).join('')}</div>
+ <p class="mu" style="font-size:15px;margin:16px 0 0">오늘 <b>${t.today}문제</b>를 풀었어요. 지금까지 ${t.n}문제를 풀어서 정답률은 <b>${t.acc}%</b>이고, 외운 단어는 <b>${t.mem}개</b>예요.</p>
+ <details class="help"><summary>숫자가 어떻게 계산되나요?</summary><div><b>외운 단어</b>: 연속 3번 이상 맞힌 단어예요. 한 번 틀리면 0부터 다시 세요.<br><b>틀린 단어</b>: 가장 최근에 틀린 단어예요. 다시 맞히면 목록에서 빠져요. 플래시카드의 "헷갈려요"도 틀린 것으로 계산돼요.<br><b>푼 문제</b>: 처음부터 지금까지 모든 단어장에서 푼 문제 수예요.</div></details></section></div>`}
 function editRow(w){return `<div class="w" style="display:block"><div class="row"><input id="e1" lang="en" inputmode="latin" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="영어" value="${esc(w.en)}"><input id="e2" lang="ko" autocomplete="off" placeholder="한글 뜻" value="${esc(w.ko)}"></div><input id="e3" autocomplete="off" placeholder="예문 (선택)" value="${esc(w.ex||'')}"><div class="wn" id="ewn"></div><button class="b" data-a="esave">저장</button><button class="b s" data-a="ecancel">취소</button></div>`}
 function vWords(){const s=cur(),wt=S.wtab||'words';
- const tabs=`<div style="margin-bottom:12px">${[['words','단어'],['backup','백업 · 복원']].map(([k,l])=>`<span class="chip ${wt==k?'on':''}" data-a="wtab" data-v="${k}">${l}</span>`).join('')}</div>`;
+ const tabs=`<div style="margin-bottom:12px">${[['words','단어'],['backup','백업과 복원']].map(([k,l])=>`<span class="chip ${wt==k?'on':''}" data-a="wtab" data-v="${k}">${l}</span>`).join('')}</div>`;
  const head=`<h2>단어장</h2><div class="c">${setPick()}<div class="row setbtns" style="margin-top:6px"><button class="b s" data-a="newset">${ic('plus')} 새 단어장</button>${s?'<button class="b s" data-a="rename">이름 바꾸기</button><button class="b s" data-a="delset">삭제</button>':''}</div></div>`;
  if(!s)return head+`<div class="c"><h3>예전 1001VOCA 단어를 옮기고 싶다면</h3><p class="mu" style="margin:0 0 10px">예전 사이트의 [단어장] > [백업] 탭에서 "전체 백업(JSON)"을 받은 뒤, 여기서 그 파일을 고르면 단어장과 학습 기록이 그대로 들어와요.</p><label class="b s">백업 파일에서 복원<input type="file" accept=".json" hidden data-a="restore"></label></div>`;let body='';
  if(wt=='words')body=(S.ocr?vOcr():`<div class="c ocr-cta"><div><b>사진으로 단어 등록</b><p class="mu">단어장 사진을 올리면 AI가 영어 단어와 뜻을 찾아 줘요.</p></div><label class="b">${ic('camera')} 사진 올리기<input type="file" accept="image/*" hidden data-a="ocrfile"></label></div>`)+`<details class="c"${S.ocr?'':' open'}><summary>단어 추가</summary><div class="row"><input id="a1" lang="en" inputmode="latin" spellcheck="false" placeholder="영어 (예: apple)" autocomplete="off" autocapitalize="off" autocorrect="off"><input id="a2" lang="ko" placeholder="한글 뜻 (예: 사과)" autocomplete="off"></div><div class="wn" id="wn"></div><button class="b" data-a="addw">${ic('plus')} 추가</button> <span class="mu">Enter로도 추가돼요</span></details>
@@ -301,13 +313,13 @@ async function runOcr(file){if(!window.FBX||!FBX.extractWords)return note('AI �
  catch(e){S.ocr={err:ocrErr(e)}}S.ocrBusy=0;if(S.view=='words')render()}
 function tDetail(x){const wr=x.wr;return `<div class="c" style="margin-top:16px"><div style="text-align:center"><h2 style="margin-top:4px">${esc(x.k)} 시험 결과</h2><div class="mu">${esc(x.d)}</div>${donut(x.c,x.n)}<p><span class="ok">맞힌 ${x.c}개</span> · <span class="no">틀린 ${x.n-x.c}개</span></p></div>${wr?(wr.length?`<h3>틀린 단어 <span class="mu">(빨간 글씨는 내가 쓴 답)</span></h3>${wr.map(r=>`<div class="w"><span><span class="en">${esc(r.en)}</span> <span class="ko">${esc(r.ko.split('/').join(', '))}</span></span><span class="no">${esc(r.a||'-')}</span></div>`).join('')}`:'<p class="ok" style="text-align:center">모두 정답이었어요!</p>'):'<p class="mu">자세한 기록이 저장되기 전에 본 시험이라 오답 목록이 없어요.</p>'}<div class="row" style="margin-top:10px">${wr&&wr.length?'<button class="b" data-a="tretry">틀린 단어 다시 시험</button>':''}<button class="b s" data-a="go" data-v="home">홈으로</button></div></div>`}
 function scope(){const s=cur();if(!s)return'<div class="c">'+setPick()+'</div>';const q=S.sel,N=s.words.length;if(!N)return'<div class="c">'+setPick()+'<p class="mu">이 단어장에는 아직 단어가 없어요.</p></div>';const[a,b]=range(s);
- const opt=v=>s.words.map((w,i)=>`<option value="${i+1}" ${i+1==v?'selected':''}>${i+1}번 · ${esc(w.en)}</option>`).join('');
+ const opt=v=>s.words.map((w,i)=>`<option value="${i+1}" ${i+1==v?'selected':''}>${i+1}번 ${esc(w.en)}</option>`).join('');
  return `<div class="c"><h3>단어장</h3>${setPick()}<h3 style="margin-top:14px">범위</h3><div class="row"><select id="rf" aria-label="시작 단어">${opt(a)}</select><span style="flex:0 0 auto;min-width:0" class="mu">부터</span><select id="rt" aria-label="끝 단어">${opt(b)}</select><span style="flex:0 0 auto;min-width:0" class="mu">까지</span></div>
  <h3 style="margin-top:14px">단어 종류</h3><select id="rflt" aria-label="단어 종류"><option value="all">전체</option><option value="wrong" ${q.f=='wrong'?'selected':''}>오답 단어만</option><option value="star" ${q.f=='star'?'selected':''}>별표 단어만</option><option value="new" ${q.f=='new'?'selected':''}>아직 안 푼 단어만</option></select>
  <div class="sel-count"><span class="mu">고른 단어</span><b>${pool(true).length}개</b></div></div>`}
 const mode=(m,t,icn,name,desc)=>`<button class="mode" data-a="go1" data-m="${m}"${t?' data-t="1"':''}><span class="mi">${ic(icn)}</span><b>${name}</b><span>${desc}</span></button>`;
-function vStudy(){return `<h2>암기</h2>${scope()}<div class="eyebrow" style="margin-top:18px">방법 고르기</div><div class="modes">${mode('card',0,'cards','플래시카드','뒤집으며 뜻 떠올리기')+mode('mcq',0,'list','객관식','뜻 4개 중 고르기')+mode('blank',0,'pencil','스펠링 빈칸','빠진 글자 채우기')+mode('match',0,'swap','매칭 게임','영어와 뜻 짝 맞추기')}</div>`}
-function vTest(){return `<h2>시험</h2>${scope()}<div class="c" style="padding:14px 18px"><label style="cursor:pointer"><input type="checkbox" id="hint" ${S.hint?'checked':''}>힌트(첫 글자) 보기 허용</label></div><div class="eyebrow" style="margin-top:18px">시험 종류</div><div class="modes">
+function vStudy(){return `<h2>암기</h2>${scope()}<div class="label">방법 고르기</div><div class="modes">${mode('card',0,'cards','플래시카드','뒤집으며 뜻 떠올리기')+mode('mcq',0,'list','객관식','뜻 4개 중 고르기')+mode('blank',0,'pencil','스펠링 빈칸','빠진 글자 채우기')+mode('match',0,'swap','매칭 게임','영어와 뜻 짝 맞추기')}</div>`}
+function vTest(){return `<h2>시험</h2>${scope()}<div class="c" style="padding:14px 18px"><label style="cursor:pointer"><input type="checkbox" id="hint" ${S.hint?'checked':''}>힌트(첫 글자) 보기 허용</label></div><div class="label">시험 종류</div><div class="modes">
  ${mode('en2ko',1,'book','영어 → 뜻','뜻을 한글로 쓰기')+mode('ko2en',1,'edit','뜻 → 영어','영어 스펠링 쓰기')+mode('listen',1,'headset','듣고 쓰기','영어와 뜻 모두 쓰기')+mode('dict',1,'sound','받아쓰기','들리는 단어 쓰기')+mode('mix',1,'mix','혼합','네 가지를 섞어서')}</div>`}
 const KN={en2ko:'영→한',ko2en:'한→영',listen:'듣기',dict:'받아쓰기',mix:'혼합',mcq:'객관식',blank:'빈칸',card:'카드',match:'매칭'};
 function readSel(){const g=id=>$('#'+id);if(g('rf')){S.sel.from=g('rf').value;S.sel.to=+g('rt').value==g('rt').options.length?'':g('rt').value;S.sel.f=g('rflt').value}}
@@ -383,7 +395,7 @@ function fixIn(el){if(!el)return;const v=el.value,kd=kindOf(el),mk=(el.id=='e1'|
  else if(kd=='ko'){if(!v){el.dataset.auto=''}else if(!HG.test(v)&&/^[a-z\s]+$/i.test(v)){el.dataset.auto='1';n=toKo(v);S[mk]='뜻 칸에 영어가 입력돼서 한글로 바꿨어요.'}else if(el.dataset.auto&&HG.test(v)&&/[a-z]/i.test(v))n=toKo(toEn(v))}
  if(n!==v)el.value=n}
 function chk(){const ew=$('#ewn');if(ew)ew.textContent=S.emsg||'';const a1=$('#a1'),a2=$('#a2');if(!a1||!a2)return'';const a=a1.value,b=a2.value;let bad='';if(HG.test(a))bad='영어 칸에 한글이 들어갔어요. 영어 단어를 입력해 주세요.';else if(b&&!HG.test(b))bad='뜻 칸에 한글이 없어요. 한글 뜻을 입력해 주세요.';if(!a&&!b)S.wmsg='';const w=$('#wn');if(w)w.textContent=bad||S.wmsg||'';a1.style.borderColor=HG.test(a)?'var(--no)':'';a2.style.borderColor=(b&&!HG.test(b))?'var(--no)':'';return bad}
-function setTheme(v,anim){const r=document.documentElement;if(anim){r.classList.add('tt');setTimeout(()=>r.classList.remove('tt'),600)}r.dataset.theme=v;const b=$('#thbtn');b.innerHTML=ic(v=='dark'?'sun':'moon');b.title=v=='dark'?'밝은 화면으로':'어두운 화면으로';document.querySelector('meta[name=theme-color]').content=v=='dark'?'#121316':'#f5f3ee';try{localStorage.setItem('vt',v)}catch(e){}}
+function setTheme(v,anim){const r=document.documentElement;if(anim){r.classList.add('tt');setTimeout(()=>r.classList.remove('tt'),600)}r.dataset.theme=v;const b=$('#thbtn');b.innerHTML=ic(v=='dark'?'sun':'moon');b.title=v=='dark'?'밝은 화면으로':'어두운 화면으로';document.querySelector('meta[name=theme-color]').content=v=='dark'?'#121316':'#ffffff';try{localStorage.setItem('vt',v)}catch(e){}}
 let t0;try{t0=localStorage.getItem('vt')}catch(e){}setTheme(t0||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 async function saveSet(s){await S.db.doc('sets/'+s.id).set({name:s.name,words:s.words,cts:s.cts||s.ts||Date.now(),ts:Date.now()})}
 async function addWords(ws){const s=cur();if(!s)return note('먼저 단어장을 만들어 주세요.');s.words=[...s.words,...ws];await saveSet(s)}
@@ -407,6 +419,9 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
  else if(a=='logout'){if(await yes('로그아웃할까요?')){clearTimeout(pref);await Promise.race([pushP(),new Promise(r=>setTimeout(r,3000))]);await S.auth.signOut()}}
  else if(!S.user)return;
  else if(a=='go'){S.view=el.dataset.v;S.how=null;S.q=null;S.edit=null;try{speechSynthesis.cancel()}catch(e){}render();scrollTo(0,0)}
+ else if(a=='look'){const w=lookOf(s);S.peek=S.peek==w.id?null:w.id;render();$('.look')?.focus()}
+ else if(a=='hcard'){start('card',0,el.dataset.v=='wrong'?wrongOf(s):s.words);S.back='home'}
+ else if(a=='newsx'){try{localStorage.setItem('news',NEWS.id)}catch(e){}render()}
  else if(a=='exit'){S.view=S.back||'home';S.q=null;try{speechSynthesis.cancel()}catch(e){}render()}
  else if(a=='newset'){const n=(await ask('새 단어장 이름'))?.trim();if(!n)return;const id=rid();S.setId=id;try{localStorage.setItem('vs',id)}catch(e){}await saveSet({id,name:n,words:[]})}
  else if(a=='rename'){const n=(await ask('새 이름',s.name))?.trim();if(n){s.name=n;await saveSet(s)}}
